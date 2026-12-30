@@ -5,6 +5,7 @@ import {
   getClientIp,
   signOneTimeDeepLink,
 } from "@/lib/sima/security";
+import { formatFullTimeWib } from "@/lib/sima/time";
 import type { CapiEventLog } from "@/lib/sima/types";
 
 const deepLinkRequestSchema = z.object({
@@ -49,8 +50,7 @@ export async function POST(request: Request) {
     rmCode: parsed.data.rmCode,
   });
 
-  const d = new Date();
-  const fullTime = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}:${String(d.getSeconds()).padStart(2, "0")} WIB`;
+  const fullTime = formatFullTimeWib();
 
   const capiEvent: CapiEventLog = {
     id: `evt-dl-${signed.nonce.slice(0, 6)}`,

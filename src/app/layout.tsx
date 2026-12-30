@@ -32,7 +32,7 @@ export default function RootLayout({
       lang="id"
       className={`${plusJakarta.variable} ${ibmPlexMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#F4F6F8] text-[#0F172A] font-sans selection:bg-[#ECFDF5] selection:text-[#047857]">
+      <body className="min-h-full flex flex-col bg-[#F5F6F8] text-[#0F172A] font-sans selection:bg-[#0F172A] selection:text-[#FFFFFF]">
         {children}
       </body>
     </html>

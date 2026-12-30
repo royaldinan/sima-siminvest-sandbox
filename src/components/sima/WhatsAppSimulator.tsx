@@ -4,7 +4,6 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   BadgeCheck,
-  BookOpen,
   Clock,
   ExternalLink,
   Layers,
@@ -77,23 +76,21 @@ export function WhatsAppSimulator({
       aria-label="Simulator WhatsApp SIMA"
       className="flex flex-col gap-3"
     >
-      {/* Context Strip: Persona, Guidebook Ref & VoC Proof */}
-      <div className="rounded-2xl border border-[#E2E8F0] bg-[#FFFFFF] p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-[#FFFFFF] px-2.5 py-1 text-[11px] font-bold text-[#0F172A]">
-            <BookOpen className="h-3.5 w-3.5 text-[#047857]" />
-            {scenario.guidebookRef}
-          </span>
-          <span className="font-mono text-[11px] font-semibold text-[#475569] tabular-nums">
-            MBA Turn: {turnCount}/{MAX_MBA_TURNS}
+      {/* Clean Scenario Header */}
+      <div className="rounded-2xl border border-[#E2E8F0] bg-[#FFFFFF] px-4 py-3.5 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="text-[15px] font-extrabold tracking-tight text-[#0F172A]">
+              {scenario.title}
+            </h2>
+            <p className="mt-0.5 text-xs text-[#475569]">
+              {scenario.persona}
+            </p>
+          </div>
+          <span className="shrink-0 pt-0.5 font-mono text-[11px] font-medium text-[#64748B] tabular-nums">
+            Turn {turnCount}/{MAX_MBA_TURNS}
           </span>
         </div>
-        <h2 className="mt-2.5 text-base font-extrabold tracking-tight text-[#0F172A]">
-          {scenario.title}
-        </h2>
-        <p className="mt-1 text-xs leading-relaxed text-[#475569]">
-          <strong className="text-[#0F172A]">{scenario.persona}</strong> · {scenario.vocStat}
-        </p>
       </div>
 
       {/* Institutional WhatsApp Device Frame */}
@@ -117,19 +114,13 @@ export function WhatsAppSimulator({
             </div>
           </div>
 
-          <span
-            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${
-              marketingOptIn
-                ? "border-[#34D399]/30 bg-[#1E293B] text-[#FFFFFF]"
-                : "border-[#F87171]/40 bg-[#450A0A] text-[#FFFFFF]"
-            }`}
-          >
+          <span className="inline-flex shrink-0 items-center gap-1.5 text-[11px] font-medium text-[#CBD5E1]">
             <span
               className={`h-1.5 w-1.5 rounded-full ${
-                marketingOptIn ? "bg-[#34D399]" : "bg-[#F87171]"
+                marketingOptIn ? "bg-[#10B981]" : "bg-[#F59E0B]"
               }`}
             />
-            {marketingOptIn ? "Opt-In: Aktif" : "Promo: STOP"}
+            {marketingOptIn ? "Promo aktif" : "Promo nonaktif"}
           </span>
         </div>
 
@@ -210,7 +201,7 @@ export function WhatsAppSimulator({
                     {msg.labMenus && msg.labMenus.length > 0 && (
                       <div className="mt-2.5 rounded-xl border border-[#E2E8F0] border-l-2 border-l-[#C8102E] bg-[#FFFFFF] p-3">
                         <p className="text-[10px] font-bold uppercase tracking-wider text-[#C8102E]">
-                          4 Menu Resmi SimInvest Lab (Guidebook hal. 51-52)
+                          4 Menu Resmi SimInvest Lab
                         </p>
                         <ul className="mt-1.5 space-y-1.5 text-[11px] font-medium text-[#0F172A]">
                           {msg.labMenus.map((menu) => (

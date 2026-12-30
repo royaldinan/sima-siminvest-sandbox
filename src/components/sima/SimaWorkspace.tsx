@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { MotionConfig } from "framer-motion";
 import { Activity, MessageSquare } from "lucide-react";
 import { ROI_SCENARIOS, SCENARIOS } from "@/lib/sima/data";
+import { formatFullTimeWib, formatTimeWib } from "@/lib/sima/time";
 import type {
   AgentTicketState,
   CapiEventLog,
@@ -40,8 +41,7 @@ function buildInitialTickets(): Record<ScenarioId, AgentTicketState> {
 }
 
 function nowTimeShort(): string {
-  const d = new Date();
-  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  return formatTimeWib();
 }
 
 export function SimaWorkspace() {
@@ -71,6 +71,17 @@ export function SimaWorkspace() {
     SCENARIOS.vermuk_rescue.initialCapi,
   ]);
   const [afterHoursMode, setAfterHoursMode] = useState(false);
+
+  useEffect(() => {
+    const liveWib = formatFullTimeWib();
+    setCapiLogs((prev) =>
+      prev.map((item) =>
+        item.id === SCENARIOS.vermuk_rescue.initialCapi.id
+          ? { ...item, timestamp: liveWib }
+          : item
+      )
+    );
+  }, []);
   const [flowSheetOpen, setFlowSheetOpen] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const [isIssuingDeepLink, setIsIssuingDeepLink] = useState(false);
@@ -101,7 +112,7 @@ export function SimaWorkspace() {
     setCapiLogs((prev) => {
       const initialEvt = SCENARIOS[id].initialCapi;
       if (prev.some((e) => e.id === initialEvt.id)) return prev;
-      return [initialEvt, ...prev];
+      return [{ ...initialEvt, timestamp: formatFullTimeWib() }, ...prev];
     });
   };
 
@@ -115,7 +126,9 @@ export function SimaWorkspace() {
       guardrail_dos: 0,
     });
     setAfterHoursMode(false);
-    setCapiLogs([SCENARIOS[activeScenario].initialCapi]);
+    setCapiLogs([
+      { ...SCENARIOS[activeScenario].initialCapi, timestamp: formatFullTimeWib() },
+    ]);
     pushToast(
       "obsidian",
       "Sesi Simulasi Direset",

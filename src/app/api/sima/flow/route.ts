@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { checkRateLimit, getClientIp } from "@/lib/sima/security";
+import { formatFullTimeWib, formatTimeWib } from "@/lib/sima/time";
 import type { CapiEventLog, ChatBubble } from "@/lib/sima/types";
 
 const flowRequestSchema = z.object({
@@ -21,12 +22,12 @@ const RISK_EXPLANATION: Record<
   konservatif: {
     label: "Risiko Rendah, Return Rendah (Konservatif)",
     neutralDesc:
-      "Mengutamakan stabilitas nilai pokok dengan fluktuasi minimal. Pilihan ini murni profil pribadi Anda (POJK 22/2023).",
+      "Mengutamakan stabilitas nilai pokok dengan fluktuasi minimal. Pilihan ini murni profil pribadi Anda.",
   },
   moderat: {
     label: "Risiko Menengah, Return Menengah (Moderat)",
     neutralDesc:
-      "Menyeimbangkan potensi pertumbuhan dengan toleransi fluktuasi wajar. Pilihan ini murni profil pribadi Anda (POJK 22/2023).",
+      "Menyeimbangkan potensi pertumbuhan dengan toleransi fluktuasi wajar. Pilihan ini murni profil pribadi Anda.",
   },
   agresif: {
     label: "Risiko Tinggi, Return Tinggi (Agresif)",
@@ -65,30 +66,30 @@ export async function POST(request: Request) {
     occupation === "pelajar_mahasiswa" || occupation === "ibu_rumah_tangga";
 
   const riskInfo = RISK_EXPLANATION[riskProfile];
-  const d = new Date();
-  const timeStr = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-  const fullTime = `${timeStr}:${String(d.getSeconds()).padStart(2, "0")} WIB`;
+  const now = new Date();
+  const timeStr = formatTimeWib(now);
+  const fullTime = formatFullTimeWib(now);
   const suffix = Math.random().toString(36).slice(2, 7);
 
   const checklist: string[] = [
     npwpChoice === "belum_punya_lewati"
-      ? "NPWP: Dilewati (Opsional sesuai SimInvest Guidebook hal. 19)"
-      : "NPWP: Siap diunggah pada Step 7",
-    `Profil Risiko: ${riskInfo.label} (Penjelasan netral POJK 22/2023)`,
+      ? "NPWP: Boleh dilewati karena bersifat opsional"
+      : "NPWP: Siap diunggah pada Tahap 7",
+    `Profil Risiko: ${riskInfo.label}`,
     requiresBo
-      ? "Pemilik Manfaat (BO): Wajib menyiapkan e-KTP orang tua atau pasangan (Guidebook hal. 21, 23-27)"
-      : "Pemilik Manfaat (BO): Atas nama diri sendiri (tidak perlu e-KTP pihak lain)",
+      ? "Pemilik Manfaat (BO): Siapkan foto e-KTP orang tua atau pasangan"
+      : "Pemilik Manfaat (BO): Atas nama diri sendiri (tanpa e-KTP pihak lain)",
   ];
 
   const reply: ChatBubble = {
     id: `flow-reply-${suffix}`,
     sender: "sima",
     timestamp: timeStr,
-    templateTag: "WHATSAPP FLOW SELESAI · <60 DETIK",
+    templateTag: "WHATSAPP FLOW SELESAI",
     guardrail: "allowed",
     text: requiresBo
-      ? `Ringkasan Step 7 Anda sudah siap. ${riskInfo.neutralDesc} Karena status pekerjaan Anda memerlukan data Pemilik Manfaat, siapkan foto e-KTP orang tua atau pasangan saat melanjutkan Step 7 di aplikasi SimInvest.`
-      : `Ringkasan Step 7 Anda sudah siap. ${riskInfo.neutralDesc} Anda dapat langsung melanjutkan Step 7 di aplikasi SimInvest tanpa dokumen Pemilik Manfaat tambahan.`,
+      ? `Ringkasan Tahap 7 Anda sudah siap. ${riskInfo.neutralDesc} Karena status Anda memerlukan data Pemilik Manfaat, cukup siapkan foto e-KTP orang tua atau pasangan saat lanjut di aplikasi SimInvest.`
+      : `Ringkasan Tahap 7 Anda sudah siap. ${riskInfo.neutralDesc} Anda bisa langsung melanjutkan Tahap 7 di aplikasi SimInvest tanpa dokumen tambahan.`,
     checklist,
   };
 

@@ -134,7 +134,7 @@ export function WhatsAppFlowSheet({
                   Panduan Step 7: NPWP, Profil Risiko &amp; Pemilik Manfaat
                 </h2>
                 <p className="mt-0.5 text-xs text-[#475569]">
-                  Berdasarkan Complete SimInvest Guidebook v.1.155.1 hal. 19 &amp; 21-27.
+                  Lengkapi 3 pilihan cepat untuk menyiapkan panduan Tahap 7 di aplikasi SimInvest.
                 </p>
               </div>
               <button
@@ -151,7 +151,7 @@ export function WhatsAppFlowSheet({
               {/* Tap 1: NPWP Opsional */}
               <fieldset>
                 <legend className="text-xs font-extrabold uppercase tracking-[0.12em] text-[#0F172A]">
-                  Tap 1 · Status NPWP (Opsional, Hal. 19)
+                  Tap 1 · Status NPWP (Opsional)
                 </legend>
                 <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {[
@@ -238,7 +238,7 @@ export function WhatsAppFlowSheet({
               {/* Tap 3: Status Pekerjaan & Pemilik Manfaat */}
               <fieldset>
                 <legend className="text-xs font-extrabold uppercase tracking-[0.12em] text-[#0F172A]">
-                  Tap 3 · Status Pekerjaan &amp; Pemilik Manfaat (Hal. 21-27)
+                  Tap 3 · Status Pekerjaan &amp; Pemilik Manfaat
                 </legend>
                 <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {OCCUPATION_OPTIONS.map((opt) => {

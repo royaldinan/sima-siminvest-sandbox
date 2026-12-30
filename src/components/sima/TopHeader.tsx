@@ -117,6 +117,14 @@ export function TopHeader({
                   <p className="mt-2 text-xs leading-relaxed text-[#475569]">
                     Seluruh guardrail POJK 22/2023, batas 5 turn MBA, validasi Zod, token HMAC-SHA256 one-time, dan kalkulator ROI dijalankan nyata di backend Next.js server-side.
                   </p>
+                  <div className="mt-3 border-t border-[#E2E8F0] pt-2.5">
+                    <p className="text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#0F172A]">
+                      Sumber Data &amp; Referensi
+                    </p>
+                    <p className="mt-1 text-[11px] leading-relaxed text-[#64748B]">
+                      Complete SimInvest Guidebook v.1.155.1 (KYC, NPWP/BO, RDN Bank Sinarmas, SimInvest Lab, RDN Boost, SimMission), POJK 8/2023, POJK 22/2023, UU PDP 27/2022, serta model kohort proposal Tim Sparkbyte.
+                    </p>
+                  </div>
                 </motion.div>
               )}
             </AnimatePresence>
