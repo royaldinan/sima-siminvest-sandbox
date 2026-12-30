@@ -136,7 +136,7 @@ export function WhatsAppSimulator({
         {/* Chat Stream Area */}
         <div
           ref={chatScrollRef}
-          className="flex h-[390px] flex-col gap-3 overflow-y-auto bg-[#F5F6F8] p-4 sm:h-[430px]"
+          className="sima-scroll flex h-[390px] flex-col gap-3 overflow-y-auto bg-[#F5F6F8] p-4 sm:h-[430px]"
         >
           <div className="mx-auto rounded-full border border-[#E2E8F0] bg-[#FFFFFF] px-3 py-1 text-[11px] font-semibold text-[#64748B] shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
             Sesi Terenkripsi · PII Termasking (+62 812-****-8821)
@@ -197,10 +197,10 @@ export function WhatsAppSimulator({
                     <p className="whitespace-pre-line">{msg.text}</p>
 
                     {msg.checklist && msg.checklist.length > 0 && (
-                      <ul className="mt-2.5 space-y-1.5 rounded-xl border border-[#E2E8F0] bg-[#F5F6F8] p-2.5 text-[11px] text-[#0F172A]">
+                      <ul className="mt-2.5 space-y-1.5 border-l-2 border-[#047857] bg-[#FFFFFF] py-1 pl-3 text-[11px] font-medium text-[#0F172A]">
                         {msg.checklist.map((item) => (
                           <li key={item} className="flex items-start gap-2">
-                            <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#047857]" />
+                            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#047857]" />
                             <span>{item}</span>
                           </li>
                         ))}
@@ -208,7 +208,7 @@ export function WhatsAppSimulator({
                     )}
 
                     {msg.labMenus && msg.labMenus.length > 0 && (
-                      <div className="mt-2.5 rounded-xl border border-[#E2E8F0] bg-[#F5F6F8] p-3">
+                      <div className="mt-2.5 rounded-xl border border-[#E2E8F0] border-l-2 border-l-[#C8102E] bg-[#FFFFFF] p-3">
                         <p className="text-[10px] font-bold uppercase tracking-wider text-[#C8102E]">
                           4 Menu Resmi SimInvest Lab (Guidebook hal. 51-52)
                         </p>

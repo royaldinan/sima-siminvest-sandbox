@@ -167,8 +167,8 @@ export function InspectorPanel({
                         : "Video Call CDD Terjadwal"}
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#CBD5E1] bg-[#FFFFFF] px-3 py-1.5 text-xs font-bold text-[#475569]">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#64748B]" />
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#CBD5E1] bg-[#FFFFFF] px-3 py-1.5 text-xs font-bold text-[#0F172A] shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+                      <span className="h-2 w-2 rounded-full bg-[#F59E0B]" />
                       Menunggu Aksi Nasabah
                     </span>
                   )}
@@ -302,7 +302,7 @@ export function InspectorPanel({
                 </span>
               </div>
 
-              <div className="max-h-[430px] space-y-3 overflow-y-auto pr-1">
+              <div className="sima-scroll max-h-[430px] space-y-3 overflow-y-auto pr-1">
                 {capiLogs.map((log) => {
                   const statusDot =
                     log.statusCode === 200
