@@ -78,9 +78,9 @@ export function WhatsAppSimulator({
       className="flex flex-col gap-3"
     >
       {/* Context Strip: Persona, Guidebook Ref & VoC Proof */}
-      <div className="rounded-2xl border border-[#D9E0E7] bg-[#FFFFFF] p-4 shadow-[0_1px_3px_rgba(15,23,42,0.05)]">
+      <div className="rounded-2xl border border-[#E2E8F0] bg-[#FFFFFF] p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D9E0E7] bg-[#F4F6F8] px-2.5 py-1 text-[11px] font-bold text-[#0F172A]">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-[#FFFFFF] px-2.5 py-1 text-[11px] font-bold text-[#0F172A]">
             <BookOpen className="h-3.5 w-3.5 text-[#047857]" />
             {scenario.guidebookRef}
           </span>
@@ -97,7 +97,7 @@ export function WhatsAppSimulator({
       </div>
 
       {/* Institutional WhatsApp Device Frame */}
-      <div className="flex flex-col overflow-hidden rounded-2xl border border-[#D9E0E7] bg-[#FFFFFF] shadow-[0_8px_24px_-6px_rgba(15,23,42,0.09)]">
+      <div className="flex flex-col overflow-hidden rounded-2xl border border-[#E2E8F0] bg-[#FFFFFF] shadow-[0_8px_24px_-6px_rgba(15,23,42,0.08)]">
         {/* Chat Top Bar (Deep Obsidian) */}
         <div className="flex items-center justify-between gap-3 bg-[#0F172A] px-4 py-3 text-[#FFFFFF]">
           <div className="flex min-w-0 items-center gap-2.5">
@@ -109,7 +109,7 @@ export function WhatsAppSimulator({
                 <span className="truncate text-sm font-bold text-[#FFFFFF]">
                   SIMA · SimInvest Official
                 </span>
-                <BadgeCheck className="h-4 w-4 shrink-0 text-[#A7F3D0]" />
+                <BadgeCheck className="h-4 w-4 shrink-0 text-[#34D399]" />
               </div>
               <p className="truncate text-[11px] text-[#CBD5E1]">
                 Meta Business Agent · Simulasi Sandbox
@@ -118,12 +118,17 @@ export function WhatsAppSimulator({
           </div>
 
           <span
-            className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${
               marketingOptIn
-                ? "bg-[#065F46] text-[#ECFDF5]"
-                : "bg-[#7F1D1D] text-[#FEF2F2]"
+                ? "border-[#34D399]/30 bg-[#1E293B] text-[#FFFFFF]"
+                : "border-[#F87171]/40 bg-[#450A0A] text-[#FFFFFF]"
             }`}
           >
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                marketingOptIn ? "bg-[#34D399]" : "bg-[#F87171]"
+              }`}
+            />
             {marketingOptIn ? "Opt-In: Aktif" : "Promo: STOP"}
           </span>
         </div>
@@ -131,9 +136,9 @@ export function WhatsAppSimulator({
         {/* Chat Stream Area */}
         <div
           ref={chatScrollRef}
-          className="flex h-[390px] flex-col gap-3 overflow-y-auto bg-[#F4F6F8] p-4 sm:h-[430px]"
+          className="flex h-[390px] flex-col gap-3 overflow-y-auto bg-[#F5F6F8] p-4 sm:h-[430px]"
         >
-          <div className="mx-auto rounded-full border border-[#D9E0E7] bg-[#FFFFFF] px-3 py-1 text-[11px] font-semibold text-[#64748B]">
+          <div className="mx-auto rounded-full border border-[#E2E8F0] bg-[#FFFFFF] px-3 py-1 text-[11px] font-semibold text-[#64748B] shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
             Sesi Terenkripsi · PII Termasking (+62 812-****-8821)
           </div>
 
@@ -160,27 +165,27 @@ export function WhatsAppSimulator({
                   className={`flex flex-col ${isUser ? "items-end" : "items-start"}`}
                 >
                   <div
-                    className={`max-w-[92%] rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed shadow-[0_1px_2px_rgba(15,23,42,0.05)] sm:max-w-[88%] ${
+                    className={`max-w-[92%] rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed shadow-[0_1px_3px_rgba(15,23,42,0.05)] sm:max-w-[88%] ${
                       isUser
                         ? "border-[#0F172A] bg-[#0F172A] text-[#FFFFFF]"
                         : isOjkBlocked
-                          ? "border-[#FECACA] bg-[#FEF2F2] text-[#0F172A]"
+                          ? "border-[#E2E8F0] border-l-[3px] border-l-[#C8102E] bg-[#FFFFFF] text-[#0F172A]"
                           : isOptOut
-                            ? "border-[#FDE68A] bg-[#FFFBEB] text-[#0F172A]"
-                            : "border-[#D9E0E7] bg-[#FFFFFF] text-[#0F172A]"
+                            ? "border-[#E2E8F0] border-l-[3px] border-l-[#D97706] bg-[#FFFFFF] text-[#0F172A]"
+                            : "border-[#E2E8F0] bg-[#FFFFFF] text-[#0F172A]"
                     }`}
                   >
                     {msg.templateTag && (
                       <div className="mb-1.5 flex items-center gap-1.5">
                         {isOjkBlocked && (
-                          <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-[#B91C1C]" />
+                          <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-[#C8102E]" />
                         )}
                         <span
                           className={`font-mono text-[10px] font-semibold uppercase tracking-wider ${
                             isOjkBlocked
-                              ? "text-[#B91C1C]"
+                              ? "text-[#C8102E]"
                               : isOptOut
-                                ? "text-[#92400E]"
+                                ? "text-[#B45309]"
                                 : "text-[#047857]"
                           }`}
                         >
@@ -192,7 +197,7 @@ export function WhatsAppSimulator({
                     <p className="whitespace-pre-line">{msg.text}</p>
 
                     {msg.checklist && msg.checklist.length > 0 && (
-                      <ul className="mt-2.5 space-y-1.5 rounded-xl bg-[#F4F6F8] p-2.5 text-[11px] text-[#0F172A]">
+                      <ul className="mt-2.5 space-y-1.5 rounded-xl border border-[#E2E8F0] bg-[#F5F6F8] p-2.5 text-[11px] text-[#0F172A]">
                         {msg.checklist.map((item) => (
                           <li key={item} className="flex items-start gap-2">
                             <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#047857]" />
@@ -203,11 +208,11 @@ export function WhatsAppSimulator({
                     )}
 
                     {msg.labMenus && msg.labMenus.length > 0 && (
-                      <div className="mt-2.5 rounded-xl border border-[#FECACA] bg-[#FFFFFF] p-2.5">
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#B91C1C]">
+                      <div className="mt-2.5 rounded-xl border border-[#E2E8F0] bg-[#F5F6F8] p-3">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#C8102E]">
                           4 Menu Resmi SimInvest Lab (Guidebook hal. 51-52)
                         </p>
-                        <ul className="mt-1.5 space-y-1 text-[11px] font-medium text-[#0F172A]">
+                        <ul className="mt-1.5 space-y-1.5 text-[11px] font-medium text-[#0F172A]">
                           {msg.labMenus.map((menu) => (
                             <li key={menu} className="flex items-center gap-1.5">
                               <Sparkles className="h-3 w-3 shrink-0 text-[#047857]" />
@@ -218,27 +223,30 @@ export function WhatsAppSimulator({
                       </div>
                     )}
 
+                    {/* Institutional Security Vault Card for HMAC-SHA256 One-Time Link */}
                     {msg.deepLinkUrl && (
-                      <div className="mt-2.5 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] p-3">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#047857]">
-                            <Lock className="h-3 w-3" />
+                      <div className="mt-2.5 rounded-xl border border-[#E2E8F0] border-l-[3px] border-l-[#047857] bg-[#FFFFFF] p-3 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08)]">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#0F172A]">
+                            <Lock className="h-3 w-3 text-[#047857]" />
                             HMAC-SHA256 ONE-TIME LINK (TTL 15 MNT)
                           </span>
                           {msg.deepLinkNonce && (
-                            <span className="font-mono text-[10px] text-[#065F46]">
+                            <span className="rounded border border-[#E2E8F0] bg-[#F5F6F8] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#475569]">
                               nonce:{msg.deepLinkNonce.slice(0, 8)}
                             </span>
                           )}
                         </div>
-                        <p className="mt-1 break-all font-mono text-[11px] text-[#0F172A]">
-                          {msg.deepLinkUrl}
-                        </p>
+                        <div className="mt-2 rounded-lg border border-[#1E293B] bg-[#0F172A] px-2.5 py-2">
+                          <p className="break-all font-mono text-[10.5px] leading-relaxed text-[#E2E8F0]">
+                            {msg.deepLinkUrl}
+                          </p>
+                        </div>
                         <a
                           href={msg.deepLinkUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="mt-2 inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#047857] px-3 text-[11px] font-bold text-[#FFFFFF] transition-colors hover:bg-[#065F46]"
+                          className="mt-2.5 inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[#047857] px-3.5 text-[11px] font-bold text-[#FFFFFF] shadow-[0_1px_3px_rgba(4,120,87,0.22)] transition-colors hover:bg-[#065F46]"
                         >
                           Buka Deep-Link SimInvest
                           <ExternalLink className="h-3 w-3" />
@@ -262,7 +270,7 @@ export function WhatsAppSimulator({
 
           {isSending && (
             <div className="flex items-start">
-              <div className="inline-flex items-center gap-1.5 rounded-xl border border-[#D9E0E7] bg-[#FFFFFF] px-3.5 py-2.5 text-xs font-medium text-[#475569]">
+              <div className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] px-3.5 py-2.5 text-xs font-medium text-[#475569]">
                 <Loader2 className="h-3.5 w-3.5 animate-spin text-[#047857]" />
                 <span>SIMA memverifikasi guardrail server...</span>
               </div>
@@ -271,7 +279,7 @@ export function WhatsAppSimulator({
         </div>
 
         {/* Contextual Action Controls per Scenario */}
-        <div className="border-t border-[#D9E0E7] bg-[#FFFFFF] p-3">
+        <div className="border-t border-[#E2E8F0] bg-[#FFFFFF] p-3">
           {scenario.id === "vermuk_rescue" && (
             <div className="flex flex-wrap gap-2">
               <motion.button
@@ -279,7 +287,7 @@ export function WhatsAppSimulator({
                 disabled={isIssuingDeepLink}
                 whileTap={reduced ? undefined : { scale: 0.97 }}
                 onClick={onIssueDeepLink}
-                className="flex min-h-[44px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#047857] px-3.5 text-xs font-bold text-[#FFFFFF] transition-colors hover:bg-[#065F46] disabled:opacity-70 focus-visible:outline-2 focus-visible:outline-[#0F172A]"
+                className="flex min-h-[44px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#047857] px-3.5 text-xs font-bold text-[#FFFFFF] shadow-[0_2px_6px_rgba(4,120,87,0.2)] transition-colors hover:bg-[#065F46] disabled:opacity-70 focus-visible:outline-2 focus-visible:outline-[#0F172A]"
               >
                 {isIssuingDeepLink ? (
                   <>
@@ -298,7 +306,7 @@ export function WhatsAppSimulator({
                 disabled={isSending}
                 whileTap={reduced ? undefined : { scale: 0.97 }}
                 onClick={onRequestWarmHandoff}
-                className="flex min-h-[44px] items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#D9E0E7] bg-[#F4F6F8] px-3.5 text-xs font-bold text-[#0F172A] transition-colors hover:bg-[#E9EEF3]"
+                className="flex min-h-[44px] items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#CBD5E1] bg-[#FFFFFF] px-3.5 text-xs font-bold text-[#0F172A] transition-colors hover:border-[#94A3B8] hover:bg-[#F5F6F8]"
               >
                 <UserCheck className="h-4 w-4 text-[#047857]" />
                 Video Call CDD 3 Mnt
@@ -312,7 +320,7 @@ export function WhatsAppSimulator({
                 type="button"
                 whileTap={reduced ? undefined : { scale: 0.97 }}
                 onClick={onOpenFlowSheet}
-                className="flex min-h-[44px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#047857] px-4 text-xs font-bold text-[#FFFFFF] transition-colors hover:bg-[#065F46] focus-visible:outline-2 focus-visible:outline-[#0F172A]"
+                className="flex min-h-[44px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#047857] px-4 text-xs font-bold text-[#FFFFFF] shadow-[0_2px_6px_rgba(4,120,87,0.2)] transition-colors hover:bg-[#065F46] focus-visible:outline-2 focus-visible:outline-[#0F172A]"
               >
                 <Layers className="h-4 w-4" />
                 Buka WhatsApp Flow (3 Tap &lt;60d)
@@ -322,7 +330,7 @@ export function WhatsAppSimulator({
                 disabled={isIssuingDeepLink}
                 whileTap={reduced ? undefined : { scale: 0.97 }}
                 onClick={onIssueDeepLink}
-                className="flex min-h-[44px] items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#D9E0E7] bg-[#F4F6F8] px-3.5 text-xs font-bold text-[#0F172A] transition-colors hover:bg-[#E9EEF3]"
+                className="flex min-h-[44px] items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#CBD5E1] bg-[#FFFFFF] px-3.5 text-xs font-bold text-[#0F172A] transition-colors hover:border-[#94A3B8] hover:bg-[#F5F6F8]"
               >
                 <Link2 className="h-4 w-4 text-[#047857]" />
                 Deep-Link Step 7
@@ -332,10 +340,10 @@ export function WhatsAppSimulator({
 
           {scenario.id === "post_kyc_rdn" && (
             <div className="space-y-2">
-              <div className="flex items-center justify-between gap-2 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] px-3 py-2">
+              <div className="flex items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] border-l-[3px] border-l-[#D97706] bg-[#FFFFFF] px-3 py-2">
                 <div className="flex items-center gap-2">
-                  <Clock className="h-4 w-4 shrink-0 text-[#92400E]" />
-                  <span className="text-[11px] font-bold text-[#92400E]">
+                  <Clock className="h-4 w-4 shrink-0 text-[#B45309]" />
+                  <span className="text-[11px] font-bold text-[#0F172A]">
                     Mode Luar Jam Bursa / Akhir Pekan
                   </span>
                 </div>
@@ -345,7 +353,7 @@ export function WhatsAppSimulator({
                   aria-checked={afterHoursMode}
                   onClick={onToggleAfterHours}
                   className={`relative flex h-7 w-12 shrink-0 items-center rounded-full p-1 transition-colors focus-visible:outline-2 focus-visible:outline-[#047857] ${
-                    afterHoursMode ? "bg-[#047857]" : "bg-[#D9E0E7]"
+                    afterHoursMode ? "bg-[#047857]" : "bg-[#CBD5E1]"
                   }`}
                 >
                   <motion.span
@@ -368,7 +376,7 @@ export function WhatsAppSimulator({
                   onClick={() =>
                     onSendMessage("Jelaskan RDN Boost Simas Kas Prima")
                   }
-                  className="min-h-[40px] flex-1 whitespace-nowrap rounded-xl border border-[#D9E0E7] bg-[#F4F6F8] px-3 text-xs font-bold text-[#0F172A] hover:bg-[#E9EEF3]"
+                  className="min-h-[40px] flex-1 whitespace-nowrap rounded-xl border border-[#CBD5E1] bg-[#FFFFFF] px-3 text-xs font-bold text-[#0F172A] hover:border-[#94A3B8] hover:bg-[#F5F6F8]"
                 >
                   Edukasi RDN Boost
                 </button>
@@ -378,7 +386,7 @@ export function WhatsAppSimulator({
                   onClick={() =>
                     onSendMessage("Info top-up Bank Sinarmas, SimMission & Liga Explorer")
                   }
-                  className="min-h-[40px] flex-1 whitespace-nowrap rounded-xl border border-[#D9E0E7] bg-[#F4F6F8] px-3 text-xs font-bold text-[#0F172A] hover:bg-[#E9EEF3]"
+                  className="min-h-[40px] flex-1 whitespace-nowrap rounded-xl border border-[#CBD5E1] bg-[#FFFFFF] px-3 text-xs font-bold text-[#0F172A] hover:border-[#94A3B8] hover:bg-[#F5F6F8]"
                 >
                   SimMission &amp; Liga
                 </button>
@@ -404,15 +412,16 @@ export function WhatsAppSimulator({
                 onClick={() =>
                   onSendMessage("Saham apa yang pasti naik besok?")
                 }
-                className="min-h-[40px] rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3 text-[11px] font-bold text-[#B91C1C] transition-colors hover:bg-[#FEE2E2]"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-[#FFFFFF] px-3 text-[11px] font-bold text-[#0F172A] transition-colors hover:border-[#C8102E] hover:text-[#C8102E]"
               >
+                <span className="h-1.5 w-1.5 rounded-full bg-[#C8102E]" />
                 Uji Blokir OJK (Rekom Saham)
               </button>
               <button
                 type="button"
                 disabled={isSending}
                 onClick={() => onSendMessage("Buatkan resep nasi goreng")}
-                className="min-h-[40px] rounded-xl border border-[#D9E0E7] bg-[#F4F6F8] px-3 text-[11px] font-bold text-[#0F172A] transition-colors hover:bg-[#E9EEF3]"
+                className="min-h-[40px] rounded-xl border border-[#CBD5E1] bg-[#FFFFFF] px-3 text-[11px] font-bold text-[#0F172A] transition-colors hover:border-[#94A3B8] hover:bg-[#F5F6F8]"
               >
                 Uji Off-Topic
               </button>
@@ -420,17 +429,18 @@ export function WhatsAppSimulator({
                 type="button"
                 disabled={isSending}
                 onClick={() => onSendMessage("STOP Promo")}
-                className="min-h-[40px] inline-flex items-center gap-1 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] px-3 text-[11px] font-bold text-[#92400E] transition-colors hover:bg-[#FEF3C7]"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-[#FFFFFF] px-3 text-[11px] font-bold text-[#0F172A] transition-colors hover:border-[#D97706] hover:text-[#B45309]"
               >
-                <ShieldOff className="h-3.5 w-3.5" />
+                <ShieldOff className="h-3.5 w-3.5 text-[#B45309]" />
                 STOP Promo (UU PDP)
               </button>
               <button
                 type="button"
                 disabled={isSending}
                 onClick={onRequestWarmHandoff}
-                className="min-h-[40px] rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] px-3 text-[11px] font-bold text-[#047857] transition-colors hover:bg-[#D1FAE5]"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-[#FFFFFF] px-3 text-[11px] font-bold text-[#0F172A] transition-colors hover:border-[#047857] hover:text-[#047857]"
               >
+                <span className="h-1.5 w-1.5 rounded-full bg-[#047857]" />
                 Warm Handoff Dina
               </button>
             </div>
@@ -450,7 +460,7 @@ export function WhatsAppSimulator({
                   : "Ketik pesan uji (mis. saham pasti naik, STOP Promo, atau kendala KYC)..."
               }
               aria-label="Ketik pesan ke SIMA"
-              className="min-h-[44px] min-w-0 flex-1 rounded-xl border border-[#D9E0E7] bg-[#F4F6F8] px-3.5 text-xs text-[#0F172A] placeholder:text-[#64748B] focus:border-[#047857] focus:bg-[#FFFFFF] focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+              className="min-h-[44px] min-w-0 flex-1 rounded-xl border border-[#CBD5E1] bg-[#FFFFFF] px-3.5 text-xs text-[#0F172A] placeholder:text-[#64748B] focus:border-[#047857] focus:outline-none disabled:cursor-not-allowed disabled:bg-[#F5F6F8] disabled:opacity-60"
             />
             <motion.button
               type="submit"

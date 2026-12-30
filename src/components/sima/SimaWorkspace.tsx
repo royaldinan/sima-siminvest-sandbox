@@ -341,7 +341,7 @@ export function SimaWorkspace() {
     <MotionConfig reducedMotion="user">
       <EditorialLoader />
 
-      <div className="flex min-h-screen flex-col bg-[#F4F6F8] text-[#0F172A]">
+      <div className="flex min-h-screen flex-col bg-[#F5F6F8] text-[#0F172A]">
         <TopHeader
           activeScenario={activeScenario}
           onSelectScenario={handleSelectScenario}
@@ -349,14 +349,14 @@ export function SimaWorkspace() {
         />
 
         {/* Mobile 360px Segmented Switcher (hidden on lg+) */}
-        <div className="border-b border-[#D9E0E7] bg-[#F4F6F8] px-3 py-2.5 lg:hidden">
-          <div className="grid grid-cols-2 gap-1 rounded-xl bg-[#E9EEF3] p-1">
+        <div className="border-b border-[#E2E8F0] bg-[#FFFFFF] px-3 py-2.5 lg:hidden">
+          <div className="grid grid-cols-2 gap-1 rounded-xl border border-[#E2E8F0] bg-[#F5F6F8] p-1">
             <button
               type="button"
               onClick={() => setMobilePane("whatsapp")}
               className={`flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl text-xs font-bold transition-colors ${
                 mobilePane === "whatsapp"
-                  ? "bg-[#FFFFFF] text-[#0F172A] shadow-sm"
+                  ? "border border-[#E2E8F0] bg-[#FFFFFF] text-[#0F172A] shadow-sm"
                   : "text-[#475569]"
               }`}
             >
@@ -368,7 +368,7 @@ export function SimaWorkspace() {
               onClick={() => setMobilePane("inspector")}
               className={`flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl text-xs font-bold transition-colors ${
                 mobilePane === "inspector"
-                  ? "bg-[#FFFFFF] text-[#0F172A] shadow-sm"
+                  ? "border border-[#E2E8F0] bg-[#FFFFFF] text-[#0F172A] shadow-sm"
                   : "text-[#475569]"
               }`}
             >
@@ -437,7 +437,7 @@ export function SimaWorkspace() {
         </main>
 
         {/* Honest Institutional Footer */}
-        <footer className="mt-8 border-t border-[#D9E0E7] bg-[#FFFFFF] py-5">
+        <footer className="mt-8 border-t border-[#E2E8F0] bg-[#FFFFFF] py-5">
           <div className="mx-auto flex max-w-[1440px] flex-col justify-between gap-3 px-4 text-xs text-[#475569] sm:px-6 md:flex-row md:items-center">
             <div>
               <p className="font-bold text-[#0F172A]">

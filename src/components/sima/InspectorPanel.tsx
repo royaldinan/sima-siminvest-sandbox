@@ -78,11 +78,11 @@ export function InspectorPanel({
       className="flex flex-col gap-3"
     >
       {/* Inspector Tab Switcher with Spring Pill Glide */}
-      <div className="flex items-center justify-between gap-2 rounded-2xl border border-[#D9E0E7] bg-[#FFFFFF] p-2 shadow-[0_1px_3px_rgba(15,23,42,0.05)]">
+      <div className="flex items-center justify-between gap-2 rounded-2xl border border-[#E2E8F0] bg-[#FFFFFF] p-2 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
         <div
           role="tablist"
           aria-label="Panel Inspektor SIMA"
-          className="grid w-full grid-cols-3 gap-1 rounded-xl bg-[#E9EEF3] p-1"
+          className="grid w-full grid-cols-3 gap-1 rounded-xl border border-[#E2E8F0] bg-[#F5F6F8] p-1"
         >
           {INSPECTOR_TABS.map((tab) => {
             const Icon = tab.icon;
@@ -108,7 +108,7 @@ export function InspectorPanel({
                         ? { duration: 0 }
                         : { type: "spring", stiffness: 460, damping: 36 }
                     }
-                    className="absolute inset-0 rounded-xl bg-[#FFFFFF] shadow-[0_1px_3px_rgba(15,23,42,0.08)]"
+                    className="absolute inset-0 rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] shadow-[0_1px_3px_rgba(15,23,42,0.07)]"
                   />
                 )}
                 <Icon className="relative z-10 hidden h-3.5 w-3.5 shrink-0 text-[#047857] sm:inline" />
@@ -126,7 +126,7 @@ export function InspectorPanel({
       </div>
 
       {/* Tab Content Panel */}
-      <div className="min-h-[520px] rounded-2xl border border-[#D9E0E7] bg-[#FFFFFF] p-4 shadow-[0_8px_24px_-6px_rgba(15,23,42,0.07)] sm:p-5">
+      <div className="min-h-[520px] rounded-2xl border border-[#E2E8F0] bg-[#FFFFFF] p-4 shadow-[0_6px_18px_-4px_rgba(15,23,42,0.06)] sm:p-6">
         <AnimatePresence mode="wait">
           {activeTab === "agent" && (
             <motion.div
@@ -138,7 +138,7 @@ export function InspectorPanel({
               className="space-y-4"
             >
               {/* Agent Header */}
-              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#D9E0E7] pb-4">
+              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E2E8F0] pb-4">
                 <div>
                   <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#047857]">
                     1ENGAGE AGENT WORKSPACE · WARM HANDOFF
@@ -153,66 +153,74 @@ export function InspectorPanel({
 
                 <div className="flex items-center gap-2">
                   {ticket.status === "SELESAI_TERVERIFIKASI" ? (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-1.5 text-xs font-bold text-[#047857]">
-                      <EmeraldCheckDraw size={18} />
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#047857]/30 bg-[#FFFFFF] px-3 py-1.5 text-xs font-bold text-[#047857] shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+                      <EmeraldCheckDraw size={16} />
                       CDD Terverifikasi
                     </span>
                   ) : ticket.status === "CDD_TERJADWAL" ||
                     ticket.status === "WARM_HANDOFF" ? (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FDE68A] bg-[#FFFBEB] px-3 py-1.5 text-xs font-bold text-[#92400E]">
-                      <Clock className="h-3.5 w-3.5" />
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#CBD5E1] bg-[#FFFFFF] px-3 py-1.5 text-xs font-bold text-[#0F172A] shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+                      <span className="h-2 w-2 rounded-full bg-[#F59E0B]" />
+                      <Clock className="h-3.5 w-3.5 text-[#B45309]" />
                       {ticket.status === "WARM_HANDOFF"
                         ? "Warm Handoff Aktif"
                         : "Video Call CDD Terjadwal"}
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D9E0E7] bg-[#F4F6F8] px-3 py-1.5 text-xs font-bold text-[#475569]">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#CBD5E1] bg-[#FFFFFF] px-3 py-1.5 text-xs font-bold text-[#475569]">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#64748B]" />
                       Menunggu Aksi Nasabah
                     </span>
                   )}
                 </div>
               </div>
 
-              {/* Masked Customer PII Card */}
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="rounded-xl border border-[#D9E0E7] bg-[#F4F6F8] p-3.5">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
+              {/* Crisp White Elevated Customer PII & KYC Context Cards (Zero Muddy Gray) */}
+              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                <div className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#64748B]">
                     Nasabah &amp; PII Termasking
                   </p>
-                  <p className="mt-1 text-sm font-bold text-[#0F172A]">
+                  <p className="mt-1.5 text-sm font-extrabold tracking-tight text-[#0F172A]">
                     {ticket.customerName}
                   </p>
                   <p className="mt-0.5 font-mono text-xs font-semibold text-[#047857] tabular-nums">
                     {ticket.maskedPhone}
                   </p>
-                  <p className="mt-1.5 flex items-center gap-1 text-[11px] text-[#475569]">
-                    <Lock className="h-3 w-3 text-[#047857]" />
+                  <p className="mt-2.5 flex items-center gap-1.5 border-t border-[#E2E8F0] pt-2 text-[11px] font-medium text-[#475569]">
+                    <Lock className="h-3.5 w-3.5 shrink-0 text-[#047857]" />
                     0 NIK mentah &amp; 0 foto e-KTP di log panel
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-[#D9E0E7] bg-[#F4F6F8] p-3.5">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
+                <div className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#64748B]">
                     Konteks KYC &amp; Kepatuhan
                   </p>
-                  <p className="mt-1 text-xs font-bold text-[#0F172A]">
+                  <p className="mt-1.5 text-xs font-extrabold tracking-tight text-[#0F172A]">
                     {ticket.kycStep}
                   </p>
                   <p className="mt-0.5 font-mono text-[11px] text-[#475569]">
                     Kode: {ticket.issueCode}
                     {ticket.rmCode ? ` · RM: ${ticket.rmCode}` : ""}
                   </p>
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    <span className="rounded-full border border-[#A7F3D0] bg-[#ECFDF5] px-2 py-0.5 text-[10px] font-bold text-[#047857]">
+                  <div className="mt-2.5 flex flex-wrap gap-1.5 border-t border-[#E2E8F0] pt-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#CBD5E1] bg-[#FFFFFF] px-2.5 py-0.5 text-[10px] font-bold text-[#0F172A]">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#047857]" />
                       {ticket.pojkRetention}
                     </span>
                     <span
-                      className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${
+                      className={`inline-flex items-center gap-1.5 rounded-full border bg-[#FFFFFF] px-2.5 py-0.5 text-[10px] font-bold ${
                         ticket.marketingOptIn
-                          ? "border-[#D9E0E7] bg-[#FFFFFF] text-[#0F172A]"
-                          : "border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]"
+                          ? "border-[#CBD5E1] text-[#0F172A]"
+                          : "border-[#C8102E]/40 text-[#C8102E]"
                       }`}
                     >
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          ticket.marketingOptIn ? "bg-[#0F172A]" : "bg-[#C8102E]"
+                        }`}
+                      />
                       {ticket.marketingOptIn
                         ? "Opt-In Promo: Aktif"
                         : "Opt-In Promo: Dicabut (UU PDP)"}
@@ -222,8 +230,8 @@ export function InspectorPanel({
               </div>
 
               {ticket.scheduledSlot && (
-                <div className="rounded-xl border border-[#FDE68A] bg-[#FFFBEB] p-3.5">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#92400E]">
+                <div className="rounded-xl border border-[#E2E8F0] border-l-[3px] border-l-[#D97706] bg-[#FFFFFF] p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#B45309]">
                     Slot Penjadwalan Aktif
                   </p>
                   <p className="mt-1 text-xs font-semibold text-[#0F172A]">
@@ -233,11 +241,11 @@ export function InspectorPanel({
               )}
 
               {/* AI Context Handoff Summary */}
-              <div className="rounded-xl border border-[#D9E0E7] bg-[#FFFFFF] p-4">
+              <div className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
                 <p className="text-xs font-extrabold tracking-tight text-[#0F172A]">
                   Ringkasan Konteks Otomatis SIMA (Tanpa Nasabah Mengulang Cerita)
                 </p>
-                <ul className="mt-2.5 space-y-2 text-xs leading-relaxed text-[#475569]">
+                <ul className="mt-3 space-y-2.5 text-xs leading-relaxed text-[#475569]">
                   {ticket.aiSummary.map((line) => (
                     <li key={line} className="flex items-start gap-2">
                       <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#047857]" />
@@ -248,12 +256,12 @@ export function InspectorPanel({
               </div>
 
               {/* Verifier Action Controls */}
-              <div className="flex flex-wrap gap-2 pt-1">
+              <div className="flex flex-wrap gap-2.5 pt-1">
                 <motion.button
                   type="button"
                   whileTap={reduced ? undefined : { scale: 0.97 }}
                   onClick={() => onUpdateTicketStatus("CDD_TERJADWAL")}
-                  className="flex min-h-[44px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#D9E0E7] bg-[#F4F6F8] px-4 text-xs font-bold text-[#0F172A] transition-colors hover:bg-[#E9EEF3]"
+                  className="flex min-h-[44px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#CBD5E1] bg-[#FFFFFF] px-4 text-xs font-bold text-[#0F172A] transition-colors hover:border-[#94A3B8] hover:bg-[#F5F6F8]"
                 >
                   <Video className="h-4 w-4 text-[#047857]" />
                   Konfirmasi Video Call CDD (3 Mnt)
@@ -262,7 +270,7 @@ export function InspectorPanel({
                   type="button"
                   whileTap={reduced ? undefined : { scale: 0.97 }}
                   onClick={() => onUpdateTicketStatus("SELESAI_TERVERIFIKASI")}
-                  className="flex min-h-[44px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#047857] px-4 text-xs font-bold text-[#FFFFFF] transition-colors hover:bg-[#065F46]"
+                  className="flex min-h-[44px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#047857] px-4 text-xs font-bold text-[#FFFFFF] shadow-[0_2px_6px_rgba(4,120,87,0.22)] transition-colors hover:bg-[#065F46]"
                 >
                   <Check className="h-4 w-4" />
                   Tandai Verifikasi Selesai
@@ -278,9 +286,9 @@ export function InspectorPanel({
               animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
               exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6 }}
               transition={{ duration: 0.16 }}
-              className="space-y-3"
+              className="space-y-3.5"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D9E0E7] pb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3.5">
                 <div>
                   <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#047857]">
                     META CAPI &amp; 1ENGAGE WEBHOOK STREAM
@@ -289,30 +297,38 @@ export function InspectorPanel({
                     Log real-time hasil eksekusi endpoint server /api/sima/* (PII termasking).
                   </p>
                 </div>
-                <span className="rounded-full border border-[#D9E0E7] bg-[#F4F6F8] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#0F172A] tabular-nums">
+                <span className="rounded-full border border-[#CBD5E1] bg-[#FFFFFF] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#0F172A] tabular-nums">
                   {capiLogs.length} Event
                 </span>
               </div>
 
               <div className="max-h-[430px] space-y-3 overflow-y-auto pr-1">
                 {capiLogs.map((log) => {
-                  const statusStyle =
+                  const statusDot =
                     log.statusCode === 200
-                      ? "border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]"
+                      ? "bg-[#047857]"
                       : log.statusCode === 403
-                        ? "border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]"
-                        : "border-[#FDE68A] bg-[#FFFBEB] text-[#92400E]";
+                        ? "bg-[#C8102E]"
+                        : "bg-[#F59E0B]";
+
+                  const statusText =
+                    log.statusCode === 200
+                      ? "text-[#047857]"
+                      : log.statusCode === 403
+                        ? "text-[#C8102E]"
+                        : "text-[#B45309]";
 
                   return (
                     <div
                       key={log.id}
-                      className="rounded-xl border border-[#D9E0E7] bg-[#F4F6F8] p-3.5"
+                      className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-3.5 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex flex-wrap items-center gap-1.5">
+                        <div className="flex flex-wrap items-center gap-2">
                           <span
-                            className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-bold ${statusStyle}`}
+                            className={`inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-[#FFFFFF] px-2 py-0.5 font-mono text-[10px] font-bold ${statusText}`}
                           >
+                            <span className={`h-1.5 w-1.5 rounded-full ${statusDot}`} />
                             HTTP {log.statusCode}
                           </span>
                           <span className="font-mono text-xs font-bold text-[#0F172A]">
@@ -326,7 +342,7 @@ export function InspectorPanel({
                           <button
                             type="button"
                             onClick={() => handleCopyJson(log)}
-                            className="inline-flex min-h-[30px] items-center gap-1 rounded-lg border border-[#D9E0E7] bg-[#FFFFFF] px-2 text-[10px] font-semibold text-[#475569] hover:bg-[#E9EEF3] hover:text-[#0F172A]"
+                            className="inline-flex min-h-[30px] items-center gap-1 rounded-lg border border-[#CBD5E1] bg-[#FFFFFF] px-2 text-[10px] font-semibold text-[#475569] hover:border-[#94A3B8] hover:text-[#0F172A]"
                           >
                             {copiedId === log.id ? (
                               <>
@@ -343,7 +359,7 @@ export function InspectorPanel({
                         </div>
                       </div>
                       <p className="mt-1.5 text-xs text-[#475569]">{log.summary}</p>
-                      <pre className="mt-2 overflow-x-auto rounded-xl border border-[#D9E0E7] bg-[#0F172A] p-3 font-mono text-[11px] leading-relaxed text-[#E2E8F0]">
+                      <pre className="mt-2.5 overflow-x-auto rounded-xl border border-[#1E293B] bg-[#0F172A] p-3 font-mono text-[11px] leading-relaxed text-[#E2E8F0]">
                         {JSON.stringify(log.payload, null, 2)}
                       </pre>
                     </div>
@@ -362,7 +378,7 @@ export function InspectorPanel({
               transition={{ duration: 0.16 }}
               className="space-y-4"
             >
-              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#D9E0E7] pb-3">
+              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E2E8F0] pb-3.5">
                 <div>
                   <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#047857]">
                     UNIT ECONOMICS DETERMINISTIK · KOHORT 10.000 INSTALL/BLN
@@ -379,7 +395,7 @@ export function InspectorPanel({
               </div>
 
               {/* 3 Preset Pills with Spring LayoutId */}
-              <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-[#E9EEF3] p-1">
+              <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-[#E2E8F0] bg-[#F5F6F8] p-1">
                 {ROI_PRESET_ORDER.map((presetKey) => {
                   const sc = ROI_SCENARIOS[presetKey];
                   const active = roiPreset === presetKey;
@@ -406,7 +422,7 @@ export function InspectorPanel({
                       <span className="relative z-10 text-xs font-bold">{sc.label}</span>
                       <span
                         className={`relative z-10 font-mono text-[10px] ${
-                          active ? "text-[#A7F3D0]" : "text-[#64748B]"
+                          active ? "text-[#34D399]" : "text-[#64748B]"
                         }`}
                       >
                         {sc.upliftLabel}
@@ -416,29 +432,29 @@ export function InspectorPanel({
                 })}
               </div>
 
-              {/* 4 Hero KPI Cards with NumberOdometer */}
+              {/* 4 Hero KPI Cards: Flagship Obsidian Primary + 3 Crisp White Cards */}
               <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] p-3.5">
+                <div className="rounded-xl border border-[#0F172A] bg-[#0F172A] p-4 text-[#FFFFFF] shadow-[0_6px_16px_-4px_rgba(15,23,42,0.22)]">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#047857]">
+                    <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#CBD5E1]">
                       ROI Tahun Pertama
                     </span>
-                    <EmeraldCheckDraw size={18} />
+                    <EmeraldCheckDraw size={18} dark />
                   </div>
-                  <p className="mt-1 font-mono text-2xl font-extrabold text-[#0F172A] sm:text-3xl">
+                  <p className="mt-1.5 font-mono text-2xl font-extrabold text-[#FFFFFF] sm:text-3xl">
                     <NumberOdometer value={roiData.roiPct} decimals={1} suffix="%" />
                   </p>
-                  <p className="mt-1 text-[11px] text-[#065F46]">
+                  <p className="mt-1 text-[11px] font-medium text-[#34D399]">
                     Net Benefit Rp
                     <NumberOdometer value={roiData.netBenefitYear1Jt} decimals={2} /> jt
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-[#D9E0E7] bg-[#F4F6F8] p-3.5">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#475569]">
+                <div className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#64748B]">
                     Payback Period
                   </span>
-                  <p className="mt-1 font-mono text-2xl font-extrabold text-[#0F172A] sm:text-3xl">
+                  <p className="mt-1.5 font-mono text-2xl font-extrabold text-[#0F172A] sm:text-3xl">
                     <NumberOdometer value={roiData.paybackMonths} decimals={2} suffix=" bln" />
                   </p>
                   <p className="mt-1 text-[11px] text-[#475569]">
@@ -447,11 +463,11 @@ export function InspectorPanel({
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-[#D9E0E7] bg-[#F4F6F8] p-3.5">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#475569]">
+                <div className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#64748B]">
                     CAC Media / Transaksi
                   </span>
-                  <p className="mt-1 font-mono text-xl font-extrabold text-[#0F172A] sm:text-2xl">
+                  <p className="mt-1.5 font-mono text-xl font-extrabold text-[#0F172A] sm:text-2xl">
                     <NumberOdometer value={roiData.cacMediaRp} decimals={0} prefix="Rp" />
                   </p>
                   <p className="mt-1 text-[11px] font-semibold text-[#047857]">
@@ -459,11 +475,11 @@ export function InspectorPanel({
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-[#D9E0E7] bg-[#F4F6F8] p-3.5">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#475569]">
+                <div className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#64748B]">
                     CAC Loaded / Transaksi
                   </span>
-                  <p className="mt-1 font-mono text-xl font-extrabold text-[#0F172A] sm:text-2xl">
+                  <p className="mt-1.5 font-mono text-xl font-extrabold text-[#0F172A] sm:text-2xl">
                     <NumberOdometer value={roiData.cacLoadedRp} decimals={0} prefix="Rp" />
                   </p>
                   <p className="mt-1 text-[11px] font-semibold text-[#047857]">
@@ -474,59 +490,59 @@ export function InspectorPanel({
               </div>
 
               {/* Funnel & Value Breakdown Table */}
-              <div className="overflow-x-auto rounded-xl border border-[#D9E0E7]">
+              <div className="overflow-x-auto rounded-xl border border-[#E2E8F0]">
                 <table className="w-full text-left text-xs">
                   <thead className="bg-[#0F172A] text-[#FFFFFF]">
                     <tr>
-                      <th className="px-3 py-2.5 font-bold">Metrik Kunci</th>
-                      <th className="px-3 py-2.5 font-bold">Baseline</th>
-                      <th className="px-3 py-2.5 font-bold">SIMA ({roiData.label})</th>
+                      <th className="px-3.5 py-2.5 font-bold">Metrik Kunci</th>
+                      <th className="px-3.5 py-2.5 font-bold">Baseline</th>
+                      <th className="px-3.5 py-2.5 font-bold">SIMA ({roiData.label})</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#D9E0E7] bg-[#FFFFFF] tabular-nums">
+                  <tbody className="divide-y divide-[#E2E8F0] bg-[#FFFFFF] tabular-nums">
                     <tr>
-                      <td className="px-3 py-2 font-medium text-[#475569]">KYC Disetujui / bln</td>
-                      <td className="px-3 py-2 font-mono text-[#64748B]">
+                      <td className="px-3.5 py-2.5 font-medium text-[#475569]">KYC Disetujui / bln</td>
+                      <td className="px-3.5 py-2.5 font-mono text-[#64748B]">
                         {ROI_BASELINE.approvedPerMonth} ({ROI_BASELINE.approvedRatePct.toFixed(2).replace(".", ",")}%)
                       </td>
-                      <td className="px-3 py-2 font-mono font-bold text-[#0F172A]">
+                      <td className="px-3.5 py-2.5 font-mono font-bold text-[#0F172A]">
                         {roiData.approvedPerMonth} ({roiData.approvedRatePct.toFixed(2).replace(".", ",")}%)
                       </td>
                     </tr>
                     <tr>
-                      <td className="px-3 py-2 font-medium text-[#475569]">Nasabah Transaksi / bln</td>
-                      <td className="px-3 py-2 font-mono text-[#64748B]">
+                      <td className="px-3.5 py-2.5 font-medium text-[#475569]">Nasabah Transaksi / bln</td>
+                      <td className="px-3.5 py-2.5 font-mono text-[#64748B]">
                         {ROI_BASELINE.transactingPerMonth} ({ROI_BASELINE.firstTradeRatePct.toFixed(1).replace(".", ",")}%)
                       </td>
-                      <td className="px-3 py-2 font-mono font-bold text-[#047857]">
+                      <td className="px-3.5 py-2.5 font-mono font-bold text-[#047857]">
                         {roiData.transactingPerMonth} ({roiData.firstTradeRatePct.toFixed(1).replace(".", ",")}%)
                       </td>
                     </tr>
                     <tr>
-                      <td className="px-3 py-2 font-medium text-[#475569]">Opex Bulanan SIMA</td>
-                      <td className="px-3 py-2 font-mono text-[#64748B]">Rp0</td>
-                      <td className="px-3 py-2 font-mono font-bold text-[#0F172A]">
+                      <td className="px-3.5 py-2.5 font-medium text-[#475569]">Opex Bulanan SIMA</td>
+                      <td className="px-3.5 py-2.5 font-mono text-[#64748B]">Rp0</td>
+                      <td className="px-3.5 py-2.5 font-mono font-bold text-[#0F172A]">
                         Rp{roiData.opexPerMonthJt.toFixed(2).replace(".", ",")} jt/bln
                       </td>
                     </tr>
                     <tr>
-                      <td className="px-3 py-2 font-medium text-[#475569]">Avoided Ad Spend (Thn-1)</td>
-                      <td className="px-3 py-2 font-mono text-[#64748B]">Rp0</td>
-                      <td className="px-3 py-2 font-mono font-bold text-[#0F172A]">
+                      <td className="px-3.5 py-2.5 font-medium text-[#475569]">Avoided Ad Spend (Thn-1)</td>
+                      <td className="px-3.5 py-2.5 font-mono text-[#64748B]">Rp0</td>
+                      <td className="px-3.5 py-2.5 font-mono font-bold text-[#0F172A]">
                         Rp{roiData.avoidedAdSpendJt.toFixed(2).replace(".", ",")} jt
                       </td>
                     </tr>
                     <tr>
-                      <td className="px-3 py-2 font-medium text-[#475569]">Hard Cash (Brokerage + CS/RM)</td>
-                      <td className="px-3 py-2 font-mono text-[#64748B]">Rp0</td>
-                      <td className="px-3 py-2 font-mono font-bold text-[#047857]">
+                      <td className="px-3.5 py-2.5 font-medium text-[#475569]">Hard Cash (Brokerage + CS/RM)</td>
+                      <td className="px-3.5 py-2.5 font-mono text-[#64748B]">Rp0</td>
+                      <td className="px-3.5 py-2.5 font-mono font-bold text-[#047857]">
                         Rp{roiData.hardCashJt.toFixed(2).replace(".", ",")} jt ({roiData.hardCashCoveragePct.toFixed(1).replace(".", ",")}%)
                       </td>
                     </tr>
-                    <tr className="bg-[#F4F6F8]">
-                      <td className="px-3 py-2 font-bold text-[#0F172A]">Total Value Tahun-1</td>
-                      <td className="px-3 py-2 font-mono text-[#64748B]">Baseline</td>
-                      <td className="px-3 py-2 font-mono font-extrabold text-[#047857]">
+                    <tr className="border-t-2 border-[#0F172A]/15 bg-[#FFFFFF]">
+                      <td className="px-3.5 py-2.5 font-extrabold text-[#0F172A]">Total Value Tahun-1</td>
+                      <td className="px-3.5 py-2.5 font-mono text-[#64748B]">Baseline</td>
+                      <td className="px-3.5 py-2.5 font-mono font-extrabold text-[#047857]">
                         Rp{roiData.totalValueYear1Jt.toFixed(2).replace(".", ",")} jt
                       </td>
                     </tr>
@@ -534,8 +550,8 @@ export function InspectorPanel({
                 </table>
               </div>
 
-              {/* Compact Primary VoC Evidence Bar */}
-              <div className="rounded-xl border border-[#D9E0E7] bg-[#F4F6F8] p-3">
+              {/* Crisp White Primary VoC Evidence Bar */}
+              <div className="rounded-xl border border-[#E2E8F0] border-l-[3px] border-l-[#0F172A] bg-[#FFFFFF] p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
                 <p className="text-[11px] font-bold text-[#0F172A]">
                   Basis Masalah Primer: {FUNNEL_BASELINE.vocTotalReviews.toLocaleString("id-ID")} Ulasan VoC (2.800 Play Store + 850 App Store)
                 </p>

@@ -1,10 +1,11 @@
 @import "tailwindcss";
 
 :root {
-  --sima-canvas: #F4F6F8;
+  --sima-canvas: #F5F6F8;
   --sima-surface: #FFFFFF;
-  --sima-well: #E9EEF3;
-  --sima-border: #D9E0E7;
+  --sima-well: #ECEFF3;
+  --sima-border: #E2E8F0;
+  --sima-border-strong: #CBD5E1;
   --sima-ink-primary: #0F172A;
   --sima-ink-hover: #1E293B;
   --sima-ink-secondary: #475569;
@@ -12,20 +13,14 @@
 
   --sima-emerald: #047857;
   --sima-emerald-hover: #065F46;
-  --sima-emerald-tint: #ECFDF5;
-  --sima-emerald-border: #A7F3D0;
+  --sima-crimson: #C8102E;
+  --sima-crimson-hover: #9F1239;
+  --sima-amber: #B45309;
+  --sima-amber-dot: #F59E0B;
 
-  --sima-crimson: #B91C1C;
-  --sima-crimson-tint: #FEF2F2;
-  --sima-crimson-border: #FECACA;
-
-  --sima-amber: #92400E;
-  --sima-amber-tint: #FFFBEB;
-  --sima-amber-border: #FDE68A;
-
-  --sima-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.06);
-  --sima-shadow-md: 0 6px 16px -4px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.05);
-  --sima-shadow-lg: 0 16px 32px -8px rgba(15, 23, 42, 0.12), 0 4px 12px -4px rgba(15, 23, 42, 0.06);
+  --sima-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.05);
+  --sima-shadow-md: 0 6px 18px -4px rgba(15, 23, 42, 0.07), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
+  --sima-shadow-lg: 0 18px 36px -10px rgba(15, 23, 42, 0.14), 0 4px 12px -4px rgba(15, 23, 42, 0.06);
 }
 
 @theme inline {
@@ -39,14 +34,8 @@
   --color-sima-muted: var(--sima-ink-muted);
   --color-sima-emerald: var(--sima-emerald);
   --color-sima-emerald-hover: var(--sima-emerald-hover);
-  --color-sima-emerald-tint: var(--sima-emerald-tint);
-  --color-sima-emerald-border: var(--sima-emerald-border);
   --color-sima-crimson: var(--sima-crimson);
-  --color-sima-crimson-tint: var(--sima-crimson-tint);
-  --color-sima-crimson-border: var(--sima-crimson-border);
   --color-sima-amber: var(--sima-amber);
-  --color-sima-amber-tint: var(--sima-amber-tint);
-  --color-sima-amber-border: var(--sima-amber-border);
   --font-sans: var(--font-plus-jakarta);
   --font-mono: var(--font-ibm-plex-mono);
 }

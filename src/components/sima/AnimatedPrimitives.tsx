@@ -42,7 +42,6 @@ export function NumberOdometer({
     const tick = (now: number) => {
       const elapsed = now - startTime;
       const t = Math.min(1, elapsed / durationMs);
-      // Smooth ease-out cubic
       const eased = 1 - Math.pow(1 - t, 3);
       const current = start + (end - start) * eased;
       setDisplayValue(current);
@@ -72,7 +71,13 @@ export function NumberOdometer({
   );
 }
 
-export function EmeraldCheckDraw({ size = 20 }: { size?: number }) {
+export function EmeraldCheckDraw({
+  size = 20,
+  dark = false,
+}: {
+  size?: number;
+  dark?: boolean;
+}) {
   const reduced = useReducedMotion();
   return (
     <svg
@@ -87,13 +92,13 @@ export function EmeraldCheckDraw({ size = 20 }: { size?: number }) {
         cx="12"
         cy="12"
         r="10"
-        fill="#ECFDF5"
-        stroke="#047857"
+        fill={dark ? "#064E3B" : "#FFFFFF"}
+        stroke={dark ? "#34D399" : "#047857"}
         strokeWidth="1.75"
       />
       <motion.path
         d="M7.5 12.5L10.5 15.5L16.5 9"
-        stroke="#047857"
+        stroke={dark ? "#34D399" : "#047857"}
         strokeWidth="2.2"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -121,14 +126,14 @@ export function ToastStack({
     >
       <AnimatePresence mode="popLayout" initial={false}>
         {toasts.map((toast) => {
-          const styles =
+          const accentBorder =
             toast.tone === "emerald"
-              ? "border-[#A7F3D0] bg-[#FFFFFF] text-[#0F172A]"
+              ? "border-l-[#047857]"
               : toast.tone === "crimson"
-                ? "border-[#FECACA] bg-[#FFFFFF] text-[#0F172A]"
+                ? "border-l-[#C8102E]"
                 : toast.tone === "amber"
-                  ? "border-[#FDE68A] bg-[#FFFFFF] text-[#0F172A]"
-                  : "border-[#D9E0E7] bg-[#FFFFFF] text-[#0F172A]";
+                  ? "border-l-[#D97706]"
+                  : "border-l-[#0F172A]";
 
           const Icon =
             toast.tone === "emerald"
@@ -143,9 +148,9 @@ export function ToastStack({
             toast.tone === "emerald"
               ? "text-[#047857]"
               : toast.tone === "crimson"
-                ? "text-[#B91C1C]"
+                ? "text-[#C8102E]"
                 : toast.tone === "amber"
-                  ? "text-[#92400E]"
+                  ? "text-[#B45309]"
                   : "text-[#0F172A]";
 
           return (
@@ -160,7 +165,7 @@ export function ToastStack({
                   ? { duration: 0.1 }
                   : { type: "spring", stiffness: 440, damping: 34 }
               }
-              className={`pointer-events-auto flex items-start gap-3 rounded-2xl border p-3.5 shadow-[0_10px_24px_-6px_rgba(15,23,42,0.12)] ${styles}`}
+              className={`pointer-events-auto flex items-start gap-3 rounded-2xl border border-[#E2E8F0] border-l-[3px] bg-[#FFFFFF] p-3.5 text-[#0F172A] shadow-[0_12px_28px_-8px_rgba(15,23,42,0.16)] ${accentBorder}`}
             >
               <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${iconColor}`} />
               <div className="min-w-0 flex-1">
@@ -175,7 +180,7 @@ export function ToastStack({
                 type="button"
                 onClick={() => onDismiss(toast.id)}
                 aria-label="Tutup notifikasi"
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[#64748B] transition-colors hover:bg-[#E9EEF3] hover:text-[#0F172A] focus-visible:outline-2 focus-visible:outline-[#047857]"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[#64748B] transition-colors hover:bg-[#ECEFF3] hover:text-[#0F172A] focus-visible:outline-2 focus-visible:outline-[#047857]"
               >
                 <X className="h-3.5 w-3.5" />
               </button>

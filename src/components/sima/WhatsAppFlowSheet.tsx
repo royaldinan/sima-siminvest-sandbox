@@ -105,7 +105,7 @@ export function WhatsAppFlowSheet({
     <AnimatePresence>
       {open && (
         <div
-          className="fixed inset-0 z-[60] flex items-end justify-center bg-[#0F172A]/45 p-0 sm:items-center sm:p-4"
+          className="fixed inset-0 z-[60] flex items-end justify-center bg-[#0F172A]/50 p-0 sm:items-center sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="wa-flow-title"
@@ -119,12 +119,12 @@ export function WhatsAppFlowSheet({
                 ? { duration: 0.1 }
                 : { type: "spring", stiffness: 420, damping: 34, mass: 0.8 }
             }
-            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-[#D9E0E7] bg-[#FFFFFF] p-5 shadow-[0_20px_48px_-12px_rgba(15,23,42,0.22)] sm:rounded-2xl sm:p-6"
+            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-[#E2E8F0] bg-[#FFFFFF] p-5 shadow-[0_24px_48px_-12px_rgba(15,23,42,0.28)] sm:rounded-2xl sm:p-6"
           >
-            <div className="flex items-start justify-between gap-3 border-b border-[#D9E0E7] pb-4">
+            <div className="flex items-start justify-between gap-3 border-b border-[#E2E8F0] pb-4">
               <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#A7F3D0] bg-[#ECFDF5] px-2.5 py-0.5 text-[11px] font-bold text-[#047857]">
-                  <ShieldCheck className="h-3.5 w-3.5" />
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#CBD5E1] bg-[#FFFFFF] px-2.5 py-0.5 text-[11px] font-bold text-[#0F172A]">
+                  <ShieldCheck className="h-3.5 w-3.5 text-[#047857]" />
                   WHATSAPP FLOW NATIVE · 3 TAP (&lt;60 DETIK)
                 </span>
                 <h2
@@ -141,7 +141,7 @@ export function WhatsAppFlowSheet({
                 type="button"
                 onClick={onClose}
                 aria-label="Tutup WhatsApp Flow"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#64748B] hover:bg-[#E9EEF3] hover:text-[#0F172A]"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#64748B] hover:bg-[#ECEFF3] hover:text-[#0F172A]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -174,15 +174,23 @@ export function WhatsAppFlowSheet({
                         onClick={() => setNpwpChoice(opt.value)}
                         className={`flex min-h-[54px] items-center justify-between gap-2 rounded-xl border p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-[#047857] ${
                           selected
-                            ? "border-[#047857] bg-[#ECFDF5] text-[#0F172A]"
-                            : "border-[#D9E0E7] bg-[#F4F6F8] text-[#475569] hover:bg-[#E9EEF3]"
+                            ? "border-[#047857] bg-[#FFFFFF] ring-1 ring-[#047857] shadow-[0_2px_8px_-2px_rgba(4,120,87,0.16)]"
+                            : "border-[#E2E8F0] bg-[#FFFFFF] hover:border-[#94A3B8]"
                         }`}
                       >
                         <div>
                           <p className="text-xs font-bold text-[#0F172A]">{opt.label}</p>
                           <p className="text-[11px] text-[#475569]">{opt.hint}</p>
                         </div>
-                        {selected && <Check className="h-4 w-4 shrink-0 text-[#047857]" />}
+                        <span
+                          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
+                            selected
+                              ? "border-[#047857] bg-[#047857] text-[#FFFFFF]"
+                              : "border-[#CBD5E1] bg-[#FFFFFF]"
+                          }`}
+                        >
+                          {selected && <Check className="h-3 w-3" />}
+                        </span>
                       </button>
                     );
                   })}
@@ -204,15 +212,23 @@ export function WhatsAppFlowSheet({
                         onClick={() => setRiskProfile(opt.value)}
                         className={`flex min-h-[52px] w-full items-center justify-between gap-2 rounded-xl border p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-[#047857] ${
                           selected
-                            ? "border-[#047857] bg-[#ECFDF5]"
-                            : "border-[#D9E0E7] bg-[#F4F6F8] hover:bg-[#E9EEF3]"
+                            ? "border-[#047857] bg-[#FFFFFF] ring-1 ring-[#047857] shadow-[0_2px_8px_-2px_rgba(4,120,87,0.16)]"
+                            : "border-[#E2E8F0] bg-[#FFFFFF] hover:border-[#94A3B8]"
                         }`}
                       >
                         <div>
                           <p className="text-xs font-bold text-[#0F172A]">{opt.label}</p>
                           <p className="text-[11px] text-[#475569]">{opt.hint}</p>
                         </div>
-                        {selected && <Check className="h-4 w-4 shrink-0 text-[#047857]" />}
+                        <span
+                          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
+                            selected
+                              ? "border-[#047857] bg-[#047857] text-[#FFFFFF]"
+                              : "border-[#CBD5E1] bg-[#FFFFFF]"
+                          }`}
+                        >
+                          {selected && <Check className="h-3 w-3" />}
+                        </span>
                       </button>
                     );
                   })}
@@ -234,15 +250,23 @@ export function WhatsAppFlowSheet({
                         onClick={() => setOccupation(opt.value)}
                         className={`flex min-h-[58px] items-center justify-between gap-2 rounded-xl border p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-[#047857] ${
                           selected
-                            ? "border-[#047857] bg-[#ECFDF5]"
-                            : "border-[#D9E0E7] bg-[#F4F6F8] hover:bg-[#E9EEF3]"
+                            ? "border-[#047857] bg-[#FFFFFF] ring-1 ring-[#047857] shadow-[0_2px_8px_-2px_rgba(4,120,87,0.16)]"
+                            : "border-[#E2E8F0] bg-[#FFFFFF] hover:border-[#94A3B8]"
                         }`}
                       >
                         <div>
                           <p className="text-xs font-bold text-[#0F172A]">{opt.label}</p>
                           <p className="text-[11px] text-[#475569]">{opt.hint}</p>
                         </div>
-                        {selected && <Check className="h-4 w-4 shrink-0 text-[#047857]" />}
+                        <span
+                          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
+                            selected
+                              ? "border-[#047857] bg-[#047857] text-[#FFFFFF]"
+                              : "border-[#CBD5E1] bg-[#FFFFFF]"
+                          }`}
+                        >
+                          {selected && <Check className="h-3 w-3" />}
+                        </span>
                       </button>
                     );
                   })}
@@ -250,11 +274,11 @@ export function WhatsAppFlowSheet({
               </fieldset>
             </div>
 
-            <div className="mt-6 flex items-center justify-end gap-2 border-t border-[#D9E0E7] pt-4">
+            <div className="mt-6 flex items-center justify-end gap-2 border-t border-[#E2E8F0] pt-4">
               <button
                 type="button"
                 onClick={onClose}
-                className="min-h-[44px] rounded-xl border border-[#D9E0E7] bg-[#FFFFFF] px-4 text-xs font-semibold text-[#475569] hover:bg-[#E9EEF3]"
+                className="min-h-[44px] rounded-xl border border-[#CBD5E1] bg-[#FFFFFF] px-4 text-xs font-semibold text-[#475569] hover:border-[#94A3B8] hover:text-[#0F172A]"
               >
                 Batal
               </button>
@@ -263,7 +287,7 @@ export function WhatsAppFlowSheet({
                 disabled={submitting}
                 whileTap={reduced ? undefined : { scale: 0.97 }}
                 onClick={handleSubmit}
-                className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#047857] px-5 text-xs font-bold text-[#FFFFFF] transition-colors hover:bg-[#065F46] disabled:opacity-70 focus-visible:outline-2 focus-visible:outline-[#0F172A]"
+                className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#047857] px-5 text-xs font-bold text-[#FFFFFF] shadow-[0_2px_6px_rgba(4,120,87,0.22)] transition-colors hover:bg-[#065F46] disabled:opacity-70 focus-visible:outline-2 focus-visible:outline-[#0F172A]"
               >
                 {submitting ? (
                   <>
