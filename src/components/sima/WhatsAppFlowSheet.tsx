@@ -105,7 +105,7 @@ export function WhatsAppFlowSheet({
     <AnimatePresence>
       {open && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-[#0F172A]/45 p-0 sm:items-center sm:p-4"
+          className="fixed inset-0 z-[60] flex items-end justify-center bg-[#0F172A]/45 p-0 sm:items-center sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="wa-flow-title"

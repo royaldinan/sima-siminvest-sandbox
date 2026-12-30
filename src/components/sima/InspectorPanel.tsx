@@ -35,10 +35,15 @@ interface InspectorPanelProps {
   onSelectRoiPreset: (preset: RoiScenarioKey) => void;
 }
 
-const INSPECTOR_TABS: { id: InspectorTabId; label: string; icon: typeof Headset }[] = [
-  { id: "agent", label: "1ENGAGE Agent", icon: Headset },
-  { id: "capi", label: "CAPI & Webhook", icon: Activity },
-  { id: "roi", label: "ROI & CAC", icon: BarChart3 },
+const INSPECTOR_TABS: {
+  id: InspectorTabId;
+  label: string;
+  mobileLabel: string;
+  icon: typeof Headset;
+}[] = [
+  { id: "agent", label: "1ENGAGE Agent", mobileLabel: "1ENGAGE", icon: Headset },
+  { id: "capi", label: "CAPI & Webhook", mobileLabel: "CAPI Log", icon: Activity },
+  { id: "roi", label: "ROI & CAC", mobileLabel: "ROI & CAC", icon: BarChart3 },
 ];
 
 const ROI_PRESET_ORDER: RoiScenarioKey[] = ["conservative", "base", "optimistic"];
@@ -106,8 +111,9 @@ export function InspectorPanel({
                     className="absolute inset-0 rounded-xl bg-[#FFFFFF] shadow-[0_1px_3px_rgba(15,23,42,0.08)]"
                   />
                 )}
-                <Icon className="relative z-10 h-3.5 w-3.5 shrink-0 text-[#047857]" />
-                <span className="relative z-10 truncate">{tab.label}</span>
+                <Icon className="relative z-10 hidden h-3.5 w-3.5 shrink-0 text-[#047857] sm:inline" />
+                <span className="relative z-10 sm:hidden">{tab.mobileLabel}</span>
+                <span className="relative z-10 hidden truncate sm:inline">{tab.label}</span>
                 {tab.id === "capi" && (
                   <span className="relative z-10 rounded-full bg-[#0F172A] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#FFFFFF] tabular-nums">
                     {capiLogs.length}

@@ -349,7 +349,7 @@ export function SimaWorkspace() {
         />
 
         {/* Mobile 360px Segmented Switcher (hidden on lg+) */}
-        <div className="sticky top-[118px] z-30 border-b border-[#D9E0E7] bg-[#F4F6F8] px-3 py-2 lg:hidden">
+        <div className="border-b border-[#D9E0E7] bg-[#F4F6F8] px-3 py-2.5 lg:hidden">
           <div className="grid grid-cols-2 gap-1 rounded-xl bg-[#E9EEF3] p-1">
             <button
               type="button"

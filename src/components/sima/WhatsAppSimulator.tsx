@@ -51,12 +51,14 @@ export function WhatsAppSimulator({
 }: WhatsAppSimulatorProps) {
   const reduced = useReducedMotion();
   const [draft, setDraft] = useState("");
-  const scrollEndRef = useRef<HTMLDivElement | null>(null);
+  const chatScrollRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    scrollEndRef.current?.scrollIntoView({
+    const el = chatScrollRef.current;
+    if (!el) return;
+    el.scrollTo({
+      top: el.scrollHeight,
       behavior: reduced ? "auto" : "smooth",
-      block: "nearest",
     });
   }, [messages.length, isSending, reduced]);
 
@@ -127,7 +129,10 @@ export function WhatsAppSimulator({
         </div>
 
         {/* Chat Stream Area */}
-        <div className="flex h-[390px] flex-col gap-3 overflow-y-auto bg-[#F4F6F8] p-4 sm:h-[430px]">
+        <div
+          ref={chatScrollRef}
+          className="flex h-[390px] flex-col gap-3 overflow-y-auto bg-[#F4F6F8] p-4 sm:h-[430px]"
+        >
           <div className="mx-auto rounded-full border border-[#D9E0E7] bg-[#FFFFFF] px-3 py-1 text-[11px] font-semibold text-[#64748B]">
             Sesi Terenkripsi · PII Termasking (+62 812-****-8821)
           </div>
@@ -263,8 +268,6 @@ export function WhatsAppSimulator({
               </div>
             </div>
           )}
-
-          <div ref={scrollEndRef} />
         </div>
 
         {/* Contextual Action Controls per Scenario */}
