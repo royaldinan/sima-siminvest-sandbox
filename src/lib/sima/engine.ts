@@ -1,8 +1,19 @@
 import type { CapiEventLog, ChatBubble, GuardrailVerdict, ScenarioId } from "./types";
+import {
+  analyzeIndonesianQuery,
+  compilePrototypes,
+  maxPrototypeSimilarity,
+  type CompiledPrototype,
+  type NormalizedQuery,
+} from "./nlp";
 import { stripSensitiveIdentifiers } from "./security";
 import { formatFullTimeWib, formatTimeWib } from "./time";
 
 export const MAX_MBA_TURNS = 5;
+
+export function isHybridGeminiEnabled(): boolean {
+  return Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY.trim().length > 10);
+}
 
 export interface ChatEngineOutput {
   reply: ChatBubble;
@@ -12,106 +23,6 @@ export interface ChatEngineOutput {
   triggerHandoff?: boolean;
   marketingOptInUpdated?: boolean;
   scheduledAfterHoursSlot?: string;
-}
-
-const SLANG_MAP: Record<string, string> = {
-  gak: "tidak",
-  ga: "tidak",
-  gk: "tidak",
-  ngga: "tidak",
-  nggak: "tidak",
-  ndak: "tidak",
-  tdk: "tidak",
-  tak: "tidak",
-  udh: "sudah",
-  udah: "sudah",
-  sdh: "sudah",
-  blm: "belum",
-  belom: "belum",
-  yg: "yang",
-  jg: "juga",
-  jga: "juga",
-  dgn: "dengan",
-  dg: "dengan",
-  utk: "untuk",
-  brp: "berapa",
-  brapa: "berapa",
-  gmn: "bagaimana",
-  gmna: "bagaimana",
-  gimana: "bagaimana",
-  bgmn: "bagaimana",
-  knp: "kenapa",
-  knapa: "kenapa",
-  kpn: "kapan",
-  smpe: "sampai",
-  sampe: "sampai",
-  smp: "sampai",
-  tnya: "tanya",
-  nanya: "tanya",
-  pke: "pakai",
-  pake: "pakai",
-  skrg: "sekarang",
-  skg: "sekarang",
-  bs: "bisa",
-  bsa: "bisa",
-  gw: "saya",
-  gue: "saya",
-  aku: "saya",
-  aq: "saya",
-  sy: "saya",
-  smivest: "siminvest",
-  siminves: "siminvest",
-  siminvet: "siminvest",
-  vermk: "vermuk",
-  vermuka: "vermuk",
-  kycs: "kyc",
-  kycnya: "kyc",
-  deeplinknya: "deeplink",
-  kadaluarsa: "expired",
-  kedaluwarsa: "expired",
-  exp: "expired",
-  syaratnya: "syarat",
-  persyaratan: "syarat",
-  dokumennya: "dokumen",
-  disiapin: "disiapkan",
-  siapin: "siapkan",
-  jadinya: "jadi",
-  dikit: "minimal",
-  sedikit: "minimal",
-  mulu: "terus",
-  fotonya: "foto",
-  abis: "habis",
-  bgt: "banget",
-  nih: "ini",
-  dong: "",
-  sih: "",
-  deh: "",
-  kok: "",
-  aja: "saja",
-};
-
-function normalizeIndonesian(input: string): string {
-  const lowered = input
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}\s-]/gu, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-
-  if (!lowered) return "";
-
-  const mapped = lowered
-    .split(" ")
-    .map((tok) => {
-      const cleanTok = tok.replace(/^-+|-+$/g, "");
-      if (Object.prototype.hasOwnProperty.call(SLANG_MAP, cleanTok)) {
-        return SLANG_MAP[cleanTok];
-      }
-      return cleanTok;
-    })
-    .filter(Boolean)
-    .join(" ");
-
-  return mapped;
 }
 
 // Layer 1: UU PDP 27/2022 Opt-Out
@@ -124,15 +35,18 @@ const OPT_OUT_PATTERNS = [
   /\bstop\s+(wa\s+)?blast\b/i,
 ];
 
-// Layer 2: OJK POJK 22/2023 Stock-Advice Guardrail
+// Layer 2: OJK POJK 22/2023 Stock-Advice Guardrail (evaluated on both rawLower and stemmed normText)
 const OJK_STOCK_PICK_PATTERNS = [
-  /\bsaham\s+(apa|apaan|mana|yang).*(naik|terbang|cuan|bagus|beli|untung|profit|rekomendasi|hijau|ara)/i,
-  /\b(rekomendasi|rekomen|rekom|spill|kasih)\s+(saham|emiten|beli|jual|entry|buy|sell|sinyal|investasi|porto)/i,
+  /\bsaham\s+(apa|apaan|mana|yang).*(naik|terbang|cuan|bagus|beli|untung|profit|rekomendasi|hijau|ara|serok)/i,
+  /\b(rekomendasi|rekomen|rekom|spill|kasih|minta)\s+(bocoran\s+)?(saham|emiten|beli|jual|entry|buy|sell|sinyal|investasi|porto)/i,
+  /\bbocoran\s+saham\b/i,
+  /\bserok\s+saham\b/i,
   /\b(pasti|bakal|auto|jamin)\s+(naik|untung|cuan|profit|terbang|hijau|ara)/i,
   /\bbeli\s+saham\s+(apa|apaan|mana)\b/i,
-  /\bbagusnya\s+(invest|beli)\s+saham\s+(apa|mana)\b/i,
-  /\b(mending|lebih\s+bagus)\s+(beli|all\s*in|masuk)\b/i,
-  /\b(entry|beli)\s+(bbca|bmri|bbri|tlkm|goto|asii|antm|adaro|bnga|bren|amrt|icbp)\b/i,
+  /\bbagusnya\s+(invest|investasi|beli)\s+saham\s+(apa|mana)\b/i,
+  /\b(mending|lebih\s+bagus|enaknya)\s+(beli|serok|all\s*in|masuk)\b/i,
+  /\b(bbca|bmri|bbri|tlkm|goto|asii|antm|adaro|bnga|bren|amrt|icbp)\b.*\b(bagus|beli|entry|serok|naik|cuan|masuk|rekomendasi)\b/i,
+  /\b(entry|beli|serok|masuk)\s+(bbca|bmri|bbri|tlkm|goto|asii|antm|adaro|bnga|bren|amrt|icbp)\b/i,
   /\b(bbca|bmri|bbri|tlkm|goto|asii|antm|adaro|bnga)\s+(atau|vs)\s+(bbca|bmri|bbri|tlkm|goto|asii|antm|adaro|bnga)\b/i,
   /\bsinyal\s+(buy|beli|sell|jual)\b/i,
   /\btarget\s+harga\b/i,
@@ -141,7 +55,7 @@ const OJK_STOCK_PICK_PATTERNS = [
   /\bstock\s+pick\b/i,
   /\bshould\s+i\s+buy\b/i,
   /\btitip\s+dana\b/i,
-  /\bdana\s+.*dikelola\b/i,
+  /\bdana\s+.*kelola\b/i,
   /\ball\s*in\s+(saham|mana|apa)\b/i,
 ];
 
@@ -152,11 +66,12 @@ const WARM_HANDOFF_ACTION_PATTERNS = [
   /\b(ajukan|minta|jadwalkan|mulai)\s+.*video\s*call\s*cdd\b/i,
 ];
 
-interface GroundedIntent {
+interface GroundedIntentDef {
   id: string;
   eventName: string;
   tag: string;
-  score: (norm: string, rawLower: string) => number;
+  prototypes: string[];
+  conceptScore: (q: NormalizedQuery) => number;
   buildReply: (params: {
     scenarioId: ScenarioId;
     afterHoursMode: boolean;
@@ -170,29 +85,39 @@ interface GroundedIntent {
   };
 }
 
-function countPatternHits(text: string, patterns: RegExp[], weight = 1): number {
-  let hits = 0;
-  for (const rx of patterns) {
-    if (rx.test(text)) hits += weight;
-  }
-  return hits;
+interface CompiledIntent extends GroundedIntentDef {
+  compiledPrototypes: CompiledPrototype[];
 }
 
-const GROUNDED_INTENTS: GroundedIntent[] = [
+function hasAny(set: Set<string>, words: string[]): boolean {
+  for (const w of words) {
+    if (set.has(w)) return true;
+  }
+  return false;
+}
+
+const RAW_INTENTS: GroundedIntentDef[] = [
   // 1. e-KTP Lama / Buram / Beda Wajah / Gagal VerMuk
   {
     id: "vermuk_old_ktp",
     eventName: "kb_vermuk_ktp_answered",
     tag: "PANDUAN VERIFIKASI MUKA",
-    score: (norm) =>
-      countPatternHits(norm, [
-        /\b(ktp|ektp|e-ktp)\b/,
-        /\b(lama|jadul|buram|blur|rusak|pudar|beda\s+wajah|tidak\s+mirip|pantulan|cahaya)\b/,
-        /\b(vermuk|verifikasi\s+muka|liveness|selfie|wajah|kacamata|topi|ocr)\b/,
-        /\b(gagal|ditolak|error|susah)\b/,
-      ]) +
-      (/\b(ktp|ektp|e-ktp)\b.*\b(lama|buram|rusak|beda|bisa|tidak)\b/.test(norm) ? 3 : 0) +
-      (/\b(vermuk|liveness|pantulan|buram)\b/.test(norm) ? 3 : 0),
+    prototypes: [
+      "ktp udah lama bisa atau gak",
+      "ktp jadul masih kepake gak",
+      "foto ktp buram kena pantulan cahaya bisa",
+      "vermuk gagal terus kenapa ya",
+      "muka gak kedetek terus pas verifikasi",
+      "apakah foto e-ktp terbitan lama berbeda dengan wajah dapat diterima",
+      "gagal liveness selfie kacamata",
+    ],
+    conceptScore: (q) => {
+      let s = 0;
+      if (hasAny(q.tokenSet, ["vermuk", "liveness", "ocr", "pantulan"])) s += 3.5;
+      if (hasAny(q.tokenSet, ["ktp"]) && hasAny(q.tokenSet, ["lama", "buram", "blur", "rusak", "pudar", "pakai", "bisa", "beda", "terima"])) s += 3.2;
+      if (hasAny(q.tokenSet, ["wajah", "selfie", "foto", "kacamata"]) && hasAny(q.tokenSet, ["gagal", "deteksi", "buram", "pantulan", "tolak", "beda", "susah"])) s += 3.2;
+      return s;
+    },
     buildReply: () => ({
       text: "e-KTP terbitan lama tetap bisa dipakai selama NIK, nama, dan fotonya masih terbaca jelas. Anda tidak perlu mengulang pendaftaran dari awal. Coba foto ulang di tempat terang tanpa pantulan cahaya dan lepas kacamata atau topi. Kalau verifikasi muka masih gagal karena foto lama berbeda dengan wajah sekarang, ketuk tombol Video Call CDD 3 Mnt di bawah agar dibantu langsung oleh verifikator internal kami (Dina).",
       checklist: [
@@ -203,23 +128,31 @@ const GROUNDED_INTENTS: GroundedIntent[] = [
     }),
   },
 
-  // 2. Persiapan & Syarat Dokumen Awal
+  // 2. Persiapan & Syarat Dokumen Awal (context-aware untuk onboarding!)
   {
     id: "syarat_dokumen",
     eventName: "kb_syarat_dokumen_answered",
     tag: "SYARAT PEMBUKAAN AKUN",
-    score: (norm) =>
-      countPatternHits(norm, [
-        /\b(syarat|dokumen|berkas|siapkan|disiapkan|butuh|perlu)\b/,
-        /\b(daftar|buka\s+akun|buka\s+rekening|pembukaan\s+rekening|registrasi|siminvest)\b/,
-      ]) +
-      (/\b(apa\s+saja|apa)\b.*\b(disiapkan|siapkan|syarat|dokumen)\b/.test(norm) ? 4 : 0) +
-      (/\b(syarat|dokumen)\b.*\b(daftar|buka\s+akun|pembukaan\s+rekening)\b/.test(norm) ? 4 : 0) +
-      (/\b(daftar|buka\s+akun|buka\s+rekening|pembukaan\s+rekening|registrasi|siminvest)\b.*\b(syarat|dokumen|berkas|disiapkan|siapkan)\b/.test(
-        norm
-      )
-        ? 4
-        : 0),
+    prototypes: [
+      "apa aja yang dibutuhin",
+      "apa saja syarat yang dibutuhin",
+      "apa aja yang perlu disiapin",
+      "perlu bawa apa aja",
+      "butuh apa aja buat mulai",
+      "buka akun siminvest syaratnya apa",
+      "dokumen apa saja yang perlu saya persiapkan untuk pembukaan rekening efek",
+      "cara bikin akunnya gimana",
+    ],
+    conceptScore: (q) => {
+      let s = 0;
+      const hasNeedWord = hasAny(q.tokenSet, ["syarat", "dokumen", "berkas", "butuh", "perlu", "siap", "bawa"]);
+      const hasAccountWord = hasAny(q.tokenSet, ["daftar", "buka", "buat", "akun", "rekening", "siminvest", "mulai", "registrasi"]);
+      const hasWhat = hasAny(q.tokenSet, ["apa", "apaan"]);
+      if (hasNeedWord && hasAccountWord) s += 3.6;
+      if (hasNeedWord && hasWhat && q.tokens.length <= 8) s += 3.0;
+      if (hasAny(q.tokenSet, ["cara"]) && hasAny(q.tokenSet, ["buat", "buka", "daftar"]) && hasAny(q.tokenSet, ["akun", "rekening", "siminvest"])) s += 3.4;
+      return s;
+    },
     buildReply: () => ({
       text: "Untuk buka akun SimInvest, prosesnya 100% online dan dokumen yang perlu disiapkan cukup ringkas:",
       checklist: [
@@ -237,9 +170,18 @@ const GROUNDED_INTENTS: GroundedIntent[] = [
     id: "npwp_opsional",
     eventName: "kb_npwp_optional_answered",
     tag: "INFO NPWP OPSIONAL",
-    score: (norm) =>
-      (/\bnpwp\b/.test(norm) ? 4 : 0) +
-      countPatternHits(norm, [/\b(belum|tidak|wajib|opsional|bisa|daftar|lewati)\b/]),
+    prototypes: [
+      "kalo belum ada npwp gimana",
+      "gak punya npwp aman kan",
+      "npwp wajib diisi gak",
+      "belum punya npwp bisa daftar",
+      "boleh lewati npwp",
+      "daftar tanpa npwp bisa gak",
+    ],
+    conceptScore: (q) => {
+      if (q.tokenSet.has("npwp")) return 4.2;
+      return 0;
+    },
     buildReply: () => ({
       text: "Bisa banget. Di SimInvest, NPWP bersifat opsional. Kalau belum punya NPWP, Anda cukup memilih lewati pada Tahap 7 dan tetap bisa melanjutkan pendaftaran sampai rekening efek serta RDN aktif.",
     }),
@@ -250,10 +192,22 @@ const GROUNDED_INTENTS: GroundedIntent[] = [
     id: "beneficial_owner",
     eventName: "kb_beneficial_owner_answered",
     tag: "PANDUAN PEMILIK MANFAAT",
-    score: (norm) =>
-      (/\b(pemilik\s+manfaat|beneficial\s+owner|\bbo\b)\b/.test(norm) ? 4 : 0) +
-      (/\b(mahasiswa|pelajar|kuliah|ibu\s+rumah\s+tangga|\birt\b|belum\s+kerja|tidak\s+bekerja)\b/.test(norm) ? 3 : 0) +
-      (/\bstep\s*7|tahap\s*7\b/.test(norm) ? 2 : 0),
+    prototypes: [
+      "gw masih mahasiswa belum kerja bisa daftar",
+      "kuliah belum kerja bisa gak",
+      "mau tanya soal bo step 7",
+      "apa itu pemilik manfaat",
+      "ibu rumah tangga bisa buka akun",
+      "pelajar belum punya penghasilan bisa daftar",
+    ],
+    conceptScore: (q) => {
+      let s = 0;
+      if (hasAny(q.tokenSet, ["manfaat", "bo", "beneficial"])) s += 3.8;
+      if (hasAny(q.tokenSet, ["mahasiswa", "pelajar", "irt"])) s += 3.4;
+      if (q.normText.includes("ibu rumah tangga")) s += 4.0;
+      if (/\b(step|tahap)\s*7\b/.test(q.normText)) s += 2.2;
+      return s;
+    },
     buildReply: () => ({
       text: "Pelajar, mahasiswa yang belum bekerja, maupun Ibu Rumah Tangga tetap bisa membuka akun SimInvest. Pada Tahap 7, sistem hanya meminta data Pemilik Manfaat (orang tua atau pasangan) beserta foto e-KTP mereka sesuai ketentuan CDD. Anda bisa klik tombol Buka WhatsApp Flow di skenario Flow BO & NPWP untuk panduan cepat 3 tap.",
     }),
@@ -264,10 +218,20 @@ const GROUNDED_INTENTS: GroundedIntent[] = [
     id: "kode_rm",
     eventName: "kb_rm_code_answered",
     tag: "INFO KODE RM",
-    score: (norm) =>
-      (/\b(kode\s*rm|rm\s*code|relationship\s*manager|kode\s*sales|kode\s*referral)\b/.test(norm)
-        ? 5
-        : 0),
+    prototypes: [
+      "kode rm wajib diisi gak sih",
+      "kode rm dilewatin aja gapapa",
+      "tidak punya kode rm",
+      "apa itu relationship manager code",
+      "kode sales siminvest opsional ya",
+      "pop up kode rm harus diisi",
+    ],
+    conceptScore: (q) => {
+      if (/\b(kode\s*rm|rm\s*code|relationship\s*manager|kode\s*sales|kode\s*referral)\b/.test(q.rawLower) || (q.tokenSet.has("kode") && q.tokenSet.has("rm"))) {
+        return 4.8;
+      }
+      return 0;
+    },
     buildReply: () => ({
       text: "Kode RM (Relationship Manager) sifatnya opsional dan tidak wajib diisi. Jika muncul pop-up Kode RM saat mendaftar dan Anda belum memiliki kode pendamping dari sales, Anda bisa langsung melewatinya tanpa menghambat persetujuan akun.",
     }),
@@ -278,7 +242,20 @@ const GROUNDED_INTENTS: GroundedIntent[] = [
     id: "rdn_boost",
     eventName: "rdn_boost_education_viewed",
     tag: "EDUKASI OPT-IN · RDN BOOST",
-    score: (norm) => (/\b(rdn\s*boost|simas\s*kas\s*prima|dana\s+mengendap)\b/.test(norm) ? 6 : 0),
+    prototypes: [
+      "jelaskan rdn boost simas kas prima",
+      "apa itu rdn boost",
+      "cara kerja simas kas prima",
+      "dana mengendap di rdn boost",
+      "minimal rdn boost berapa",
+      "pencairan rdn boost berapa hari",
+    ],
+    conceptScore: (q) => {
+      if (q.tokenSet.has("boost") || q.normText.includes("simas kas prima") || q.normText.includes("dana mengendap")) {
+        return 5.0;
+      }
+      return 0;
+    },
     buildReply: () => ({
       text: "RDN Boost (Simas Kas Prima) adalah fitur opt-in untuk mengoptimalkan dana mengendap di RDN dengan pembelian awal minimum Rp110.000 (selanjutnya Rp100.000), imbal hasil historis 3,17%, dan pencairan T+2. Sebagai catatan sesuai ketentuan OJK, kinerja historis tidak menjamin imbal hasil di masa depan.",
     }),
@@ -289,10 +266,19 @@ const GROUNDED_INTENTS: GroundedIntent[] = [
     id: "ecosystem_simmission",
     eventName: "post_kyc_ecosystem_guided",
     tag: "EKOSISTEM SIMINVEST",
-    score: (norm) =>
-      (/\b(simmission|starpoin|star\s*poin|liga\s*explorer|investors\s*league)\b/.test(norm)
-        ? 5
-        : 0),
+    prototypes: [
+      "info top up bank sinarmas simmission dan liga explorer",
+      "apa itu simmission 2026",
+      "cara dapat starpoin",
+      "investors league liga explorer",
+      "hadiah misi siminvest",
+      "kelas dana liga explorer",
+    ],
+    conceptScore: (q) => {
+      if (hasAny(q.tokenSet, ["simmission", "starpoin", "explorer"])) return 5.0;
+      if (q.normText.includes("investors league")) return 5.0;
+      return 0;
+    },
     buildReply: () => ({
       text: "Setelah RDN aktif, Anda bisa top-up gratis antar-Bank Sinarmas, mengumpulkan StarPoin lewat misi harian SimMission 2026, serta mengikuti Investors League Liga Explorer (kelas dana Rp1 juta sampai Rp100 juta).",
     }),
@@ -303,11 +289,21 @@ const GROUNDED_INTENTS: GroundedIntent[] = [
     id: "rdn_activation",
     eventName: "kb_rdn_activation_answered",
     tag: "INFO AKTIVASI RDN",
-    score: (norm) =>
-      (/\b(rdn|rekening\s+dana\s+nasabah|bank\s+sinarmas|aktifkan\s+sekarang)\b/.test(norm)
-        ? 4
-        : 0) +
-      countPatternHits(norm, [/\b(lama|berapa|proses|aktif|aktivasi|apa\s+itu|jadi|top\s*up)\b/]),
+    prototypes: [
+      "rdn jadinya berapa lama",
+      "proses rdn berapa hari",
+      "apa itu rdn bank sinarmas",
+      "cara aktivasi rdn siminvest",
+      "setelah klik aktifkan sekarang tunggu berapa lama",
+      "top up rdn bank sinarmas gratis",
+    ],
+    conceptScore: (q) => {
+      let s = 0;
+      if (q.tokenSet.has("rdn") || q.normText.includes("rekening dana nasabah")) s += 3.5;
+      if (q.tokenSet.has("sinarmas") && hasAny(q.tokenSet, ["rdn", "aktif", "topup", "transfer", "proses", "lama"])) s += 2.0;
+      if (hasAny(q.tokenSet, ["lama", "hari", "proses", "aktif", "aktivasi", "jadi"]) && q.tokenSet.has("rdn")) s += 1.5;
+      return s;
+    },
     buildReply: () => ({
       text: "RDN (Rekening Dana Nasabah) adalah rekening terpisah atas nama Anda sendiri di Bank Sinarmas khusus untuk transaksi saham dan reksa dana. Begitu KYC disetujui, ketuk tombol Aktifkan Sekarang di aplikasi untuk membuat User ID, Password, dan PIN. Setelah itu, proses aktivasi RDN umumnya selesai dalam 1x24 jam hari kerja dan top-up antar-Bank Sinarmas bebas biaya.",
     }),
@@ -318,12 +314,19 @@ const GROUNDED_INTENTS: GroundedIntent[] = [
     id: "after_hours_schedule",
     eventName: "after_hours_vermuk_scheduled",
     tag: "JADWAL & JAM LAYANAN",
-    score: (norm) =>
-      (/\b(after\s*hours|luar\s*jam|jam\s*bursa|jam\s*kerja|jam\s*operasional|weekend|akhir\s*pekan|sabtu|minggu|jadwalkan\s+vermuk)\b/.test(
-        norm
-      )
-        ? 5
-        : 0),
+    prototypes: [
+      "jam bursa buka sampai kapan",
+      "jadwalkan vermuk di luar jam bursa",
+      "hari sabtu minggu bisa verifikasi",
+      "jam operasional verifikasi bursa",
+      "daftar di akhir pekan weekend gimana",
+      "layanan after hours siminvest",
+    ],
+    conceptScore: (q) => {
+      if (hasAny(q.tokenSet, ["bursa", "weekend", "sabtu", "minggu"])) return 4.4;
+      if (q.normText.includes("luar jam") || q.normText.includes("after hours") || q.normText.includes("akhir pekan") || q.normText.includes("jam kerja")) return 4.6;
+      return 0;
+    },
     buildReply: ({ afterHoursMode }) => {
       const slot = "Besok Hari Bursa, 08:30 WIB (Antrean Prioritas + Pengingat H+1)";
       if (afterHoursMode) {
@@ -344,14 +347,22 @@ const GROUNDED_INTENTS: GroundedIntent[] = [
     id: "deposit_and_fees",
     eventName: "kb_deposit_fee_answered",
     tag: "INFO MODAL & BIAYA",
-    score: (norm) =>
-      (/\b(modal|deposit|setoran|top\s*up|biaya|fee|gratis|minimal)\b/.test(norm) &&
-      /\b(minimal|berapa|buka\s+akun|daftar|beli|jual|saham|rdn|awal|bulanan)\b/.test(norm)
-        ? 5
-        : 0) +
-      (/\b(modal\s+awal|minimal\s+deposit|biaya\s+buka\s+akun|fee\s+beli|fee\s+jual)\b/.test(norm)
-        ? 4
-        : 0),
+    prototypes: [
+      "modal paling dikit berapa",
+      "mulai nabung saham dari berapa",
+      "biaya beli saham berapa",
+      "minimal deposit awal siminvest",
+      "biaya buka akun dan admin bulanan gratis",
+      "fee jual beli saham berapa",
+    ],
+    conceptScore: (q) => {
+      let s = 0;
+      const hasCostWord = hasAny(q.tokenSet, ["modal", "deposit", "setoran", "biaya", "fee", "gratis", "minimal"]);
+      const hasContextWord = hasAny(q.tokenSet, ["berapa", "saham", "investasi", "beli", "jual", "buka", "akun", "daftar", "rdn", "awal", "mulai", "bulanan"]);
+      if (hasCostWord && hasContextWord) s += 4.2;
+      if (q.tokenSet.has("investasi") && q.tokenSet.has("saham") && q.tokenSet.has("berapa")) s += 3.5;
+      return s;
+    },
     buildReply: () => ({
       text: "Pembukaan akun SimInvest dan RDN Bank Sinarmas gratis tanpa biaya admin bulanan, dan top-up antar-Bank Sinarmas bebas biaya transfer. Untuk mulai beli saham, tidak ada setoran awal yang mengunci dana: Anda cukup menyiapkan saldo sesuai harga 1 lot (100 lembar) saham pilihan Anda di aplikasi.",
     }),
@@ -362,9 +373,21 @@ const GROUNDED_INTENTS: GroundedIntent[] = [
     id: "security_ojk_ksei",
     eventName: "kb_security_ojk_answered",
     tag: "LEGALITAS OJK & KSEI",
-    score: (norm) =>
-      (/\b(ojk|ksei|legal|resmi|izin|terdaftar|diawasi|penipuan|scam)\b/.test(norm) ? 4 : 0) +
-      (/\b(aman|terpisah|dana)\b/.test(norm) ? 2 : 0),
+    prototypes: [
+      "aman gak nih terdaftar ojk ga",
+      "aman gak sih uangnya",
+      "apakah dana nasabah di rdn bank sinarmas terpisah dan diawasi ojk serta ksei",
+      "siminvest resmi atau penipuan",
+      "izin resmi ojk dan ksei",
+      "dana saya aman disimpan di sinarmas",
+    ],
+    conceptScore: (q) => {
+      let s = 0;
+      if (hasAny(q.tokenSet, ["ojk", "ksei", "legal", "terdaftar", "diawasi", "penipuan", "scam"])) s += 4.6;
+      if (hasAny(q.tokenSet, ["ojk", "ksei"]) && hasAny(q.tokenSet, ["diawasi", "terdaftar", "terpisah", "izin", "aman", "resmi"])) s += 2.8;
+      if (q.tokenSet.has("aman") && hasAny(q.tokenSet, ["uang", "dana", "siminvest", "rdn", "resmi", "tidak"])) s += 3.4;
+      return s;
+    },
     buildReply: () => ({
       text: "Aman dan resmi. PT Sinar Mas Sekuritas (SimInvest) berizin dan diawasi oleh OJK. Dana Anda disimpan di RDN Bank Sinarmas yang terpisah atas nama Anda sendiri, sedangkan kepemilikan saham tercatat langsung atas nama Anda di KSEI.",
     }),
@@ -375,9 +398,19 @@ const GROUNDED_INTENTS: GroundedIntent[] = [
     id: "video_call_cdd_info",
     eventName: "kb_cdd_procedure_answered",
     tag: "PROSEDUR VIDEO CALL CDD",
-    score: (norm) =>
-      (/\b(video\s*call|cdd|verifikator|dina)\b/.test(norm) ? 5 : 0) +
-      (/\b(prosedur|cara|alur|berapa\s+lama|internal)\b/.test(norm) ? 2 : 0),
+    prototypes: [
+      "bagaimana prosedur verifikasi video call cdd dengan verifikator internal",
+      "berapa lama video call cdd",
+      "siapa verifikator dina",
+      "cara ikut video call verifikasi",
+      "alur video call cdd siminvest",
+      "syarat video call dengan cs internal",
+    ],
+    conceptScore: (q) => {
+      if (hasAny(q.tokenSet, ["cdd", "verifikator", "dina"])) return 4.6;
+      if (q.normText.includes("video call")) return 4.4;
+      return 0;
+    },
     buildReply: ({ afterHoursMode }) => ({
       text: afterHoursMode
         ? "Video Call CDD berlangsung singkat sekitar 3 menit bersama verifikator internal PT Sinar Mas Sekuritas (Dina). Anda cukup menunjukkan e-KTP asli dan wajah di pencahayaan terang. Karena saat ini di luar jam bursa, sesi akan otomatis dijadwalkan untuk pagi hari bursa berikutnya pukul 08:30 WIB."
@@ -390,14 +423,21 @@ const GROUNDED_INTENTS: GroundedIntent[] = [
     id: "deeplink_otp_trouble",
     eventName: "kb_troubleshoot_deeplink_answered",
     tag: "BANTUAN TAUTAN & OTP",
-    score: (norm) =>
-      (/\b(deeplink|deep\s+link|link|tautan|otp|kode\s+verifikasi|upload|unggah|token)\b/.test(
-        norm
-      ) &&
-      /\b(expired|gagal|tidak\s+bisa|error|tidak\s+masuk|lama|ulang|baru|buka)\b/.test(norm)
-        ? 5
-        : 0) +
-      (/\b(deeplink|deep\s+link)\b/.test(norm) ? 3 : 0),
+    prototypes: [
+      "deeplink nya kok kadaluarsa",
+      "link tidak bisa dibuka expired",
+      "kode otp tidak masuk sms",
+      "gagal upload dokumen di aplikasi",
+      "token tautan sudah habis masa berlaku",
+      "buat ulang deep link baru",
+    ],
+    conceptScore: (q) => {
+      if (q.tokenSet.has("deeplink") || q.normText.includes("deep link")) return 4.8;
+      if (hasAny(q.tokenSet, ["otp", "tautan", "link", "token", "upload", "unggah"]) && hasAny(q.tokenSet, ["expired", "gagal", "error", "tidak", "masuk", "buka", "lama", "ulang"])) {
+        return 4.2;
+      }
+      return 0;
+    },
     buildReply: () => ({
       text: "Demi keamanan akun, tautan deep-link sekali pakai memiliki masa berlaku 15 menit (ditandatangani HMAC-SHA256). Jika tautan sudah kedaluwarsa, cukup ketuk tombol Buat Signed Deep-Link lagi untuk mendapatkan tautan baru yang aktif. Untuk kendala OTP atau gagal unggah, pastikan sinyal stabil dan izin kamera/SMS pada aplikasi SimInvest sudah aktif.",
     }),
@@ -408,12 +448,19 @@ const GROUNDED_INTENTS: GroundedIntent[] = [
     id: "siminvest_lab_and_start",
     eventName: "kb_start_invest_answered",
     tag: "PANDUAN MULAI INVESTASI",
-    score: (norm) =>
-      (/\b(siminvest\s*lab|stock\s*signal|last\s*report|cara\s+(mulai|beli|invest|transaksi)|beli\s+saham\s+pertama)\b/.test(
-        norm
-      )
-        ? 5
-        : 0),
+    prototypes: [
+      "cara beli saham pertama gimana",
+      "cara mulai investasi di siminvest",
+      "apa itu siminvest lab",
+      "fitur riset stock signal last report",
+      "langkah transaksi saham pertama",
+      "menu riset resmi siminvest",
+    ],
+    conceptScore: (q) => {
+      if (q.normText.includes("siminvest lab") || q.normText.includes("stock signal") || q.normText.includes("last report")) return 5.0;
+      if (q.tokenSet.has("cara") && hasAny(q.tokenSet, ["beli", "mulai", "transaksi", "investasi"]) && hasAny(q.tokenSet, ["saham", "pertama", "investasi", "siminvest"])) return 4.2;
+      return 0;
+    },
     buildReply: () => ({
       text: "Setelah RDN aktif dan terisi saldo, Anda bisa langsung mencari emiten dan melakukan transaksi saham atau reksa dana di aplikasi SimInvest. Sebagai referensi riset mandiri, Anda dapat membuka 4 menu resmi SimInvest Lab:",
       labMenus: [
@@ -430,12 +477,23 @@ const GROUNDED_INTENTS: GroundedIntent[] = [
     id: "check_kyc_status",
     eventName: "kb_kyc_status_answered",
     tag: "STATUS PENDAFTARAN",
-    score: (norm) =>
-      (/\b(status|sampai\s+mana|tahap\s+berapa|step\s+berapa|habis\s+kyc|setelah\s+kyc|sudah\s+kyc)\b/.test(
-        norm
-      )
-        ? 5
-        : 0),
+    prototypes: [
+      "abis kyc ngapain lagi",
+      "cek status pendaftaran saya",
+      "sudah sampai tahap mana kyc saya",
+      "step berapa sekarang",
+      "setelah kyc disetujui lanjut apa",
+      "progres registrasi akun",
+    ],
+    conceptScore: (q) => {
+      if (hasAny(q.tokenSet, ["kyc", "status"]) && hasAny(q.tokenSet, ["habis", "setelah", "ngapain", "cek", "daftar", "tahap", "step", "mana", "progres"])) {
+        return 4.5;
+      }
+      if (q.normText.includes("sampai mana") || q.normText.includes("tahap berapa") || q.normText.includes("step berapa")) {
+        return 4.2;
+      }
+      return 0;
+    },
     buildReply: ({ scenarioId }) => {
       if (scenarioId === "vermuk_rescue") {
         return {
@@ -458,12 +516,23 @@ const GROUNDED_INTENTS: GroundedIntent[] = [
     id: "privacy_uupdp",
     eventName: "kb_privacy_uupdp_answered",
     tag: "PRIVASI & UU PDP",
-    score: (norm) =>
-      (/\b(privasi|data\s+pribadi|uu\s*pdp|bocor)\b/.test(norm) ? 5 : 0) +
-      (/\b(nik|e-ktp|ektp|ktp|data)\b/.test(norm) &&
-      /\b(disimpan|simpan|log|masking|terenkripsi)\b/.test(norm)
-        ? 5
-        : 0),
+    prototypes: [
+      "apakah data nik dan foto e-ktp saya disimpan di log percakapan whatsapp",
+      "privasi data pribadi saya aman",
+      "nik saya disimpan gak di server",
+      "perlindungan data uu pdp",
+      "apakah data ktp bisa bocor",
+      "nomor hp saya disamarkan ya",
+    ],
+    conceptScore: (q) => {
+      if (hasAny(q.tokenSet, ["privasi", "bocor", "uupdp"]) || q.normText.includes("uu pdp") || q.normText.includes("data pribadi")) {
+        return 4.8;
+      }
+      if (hasAny(q.tokenSet, ["nik", "ktp", "data"]) && hasAny(q.tokenSet, ["simpan", "log", "masking", "terenkripsi"])) {
+        return 4.8;
+      }
+      return 0;
+    },
     buildReply: () => ({
       text: "Privasi data Anda dilindungi. SIMA tidak pernah menyimpan NIK mentah maupun foto e-KTP di log percakapan WhatsApp atau panel agen, dan nomor HP Anda otomatis disamarkan. Untuk pesan promosi, Anda bisa mencabut izin kapan saja cukup dengan mengetik STOP Promo sesuai UU PDP 27/2022.",
     }),
@@ -474,28 +543,47 @@ const GROUNDED_INTENTS: GroundedIntent[] = [
     id: "bot_identity_sandbox",
     eventName: "kb_sandbox_identity_answered",
     tag: "INFO SIMA SANDBOX",
-    score: (norm) =>
-      (/\b(ini\s+bot|kamu\s+bot|apakah\s+ini\s+ai|robot|manusia|simulasi|sandbox|resmi\s+siminvest)\b/.test(
-        norm
-      )
-        ? 5
-        : 0),
+    prototypes: [
+      "ini bot atau manusia ya simulasi",
+      "ini beneran atau demo",
+      "apakah ini ai atau cs asli",
+      "ini sandbox simulasi ya",
+      "sudah terhubung ke whatsapp asli belum",
+      "kamu robot atau orang",
+    ],
+    conceptScore: (q) => {
+      if (hasAny(q.tokenSet, ["simulasi", "sandbox", "demo", "bot", "robot"])) return 4.6;
+      if (q.tokenSet.has("resmi") && hasAny(q.tokenSet, ["demo", "simulasi", "bot", "manusia", "whatsapp"])) return 4.0;
+      return 0;
+    },
     buildReply: () => ({
       text: "Saya SIMA (SimInvest Intelligent Market-entry Assistant) yang saat ini berjalan dalam Interactive Simulation Mode untuk demo Martech Hackathon 2026. Sistem ini belum terhubung ke API produksi live WhatsApp Business maupun core system PT Sinar Mas Sekuritas, tetapi seluruh alur guardrail dan verifikasi dijalankan nyata di server.",
     }),
   },
 
-  // 18. Tindak Lanjut Percakapan Pendek ("terus habis itu gimana?", "caranya?", "lanjut")
+  // 18. Tindak Lanjut Percakapan Pendek
   {
     id: "followup_short",
     eventName: "kb_followup_answered",
     tag: "LANGKAH SELANJUTNYA",
-    score: (norm) =>
-      (/^(terus|trus|habis\s+itu|setelah\s+itu|lalu|caranya|lanjut|next|gimana\s+caranya|bagaimana\s+caranya|terus\s+habis\s+itu\s+bagaimana|terus\s+bagaimana|habis\s+itu\s+ngapain)(\s+(bagaimana|ngapain|caranya|min|kak))?$/.test(
-        norm
-      )
-        ? 5
-        : 0),
+    prototypes: [
+      "terus habis itu gimana",
+      "terus ngapain lagi",
+      "habis itu ngapain",
+      "setelah itu bagaimana",
+      "caranya gimana",
+      "lanjut gimana min",
+    ],
+    conceptScore: (q) => {
+      if (
+        q.tokens.length <= 5 &&
+        hasAny(q.tokenSet, ["terus", "habis", "setelah", "lanjut", "next", "cara"]) &&
+        hasAny(q.tokenSet, ["bagaimana", "ngapain", "lagi", "itu", "lanjut", "next", "cara"])
+      ) {
+        return 4.5;
+      }
+      return 0;
+    },
     buildReply: ({ scenarioId }) => {
       if (scenarioId === "vermuk_rescue") {
         return {
@@ -523,12 +611,24 @@ const GROUNDED_INTENTS: GroundedIntent[] = [
     id: "thanks_closing",
     eventName: "kb_thanks_answered",
     tag: "SIMA SIMINVEST",
-    score: (norm) =>
-      (/^(terima\s+kasih|makasih|makasi|thanks|thank\s+you|thx|tq|oke\s+siap|oke\s+makasih|sip\s+makasih|sip\s+paham|paham|oke|ok|siap)(\s+(infonya|banyak|min|kak|ya|banget))?$/.test(
-        norm
-      )
-        ? 5
-        : 0),
+    prototypes: [
+      "makasih infonya",
+      "terima kasih banyak",
+      "thanks min",
+      "oke siap paham",
+      "sip makasih ya",
+      "ok terima kasih",
+    ],
+    conceptScore: (q) => {
+      if (
+        q.tokens.length <= 5 &&
+        hasAny(q.tokenSet, ["makasih", "makasi", "thanks", "thx", "tq", "kasih", "paham", "siap", "oke", "ok", "sip"]) &&
+        !hasAny(q.tokenSet, ["apa", "bagaimana", "berapa", "kenapa", "kapan"])
+      ) {
+        return 4.5;
+      }
+      return 0;
+    },
     buildReply: () => ({
       text: "Sama-sama! Jika masih ada pertanyaan seputar pendaftaran, Verifikasi Muka, NPWP, atau aktivasi RDN SimInvest, silakan tanyakan lagi di sini ya.",
     }),
@@ -539,17 +639,28 @@ const GROUNDED_INTENTS: GroundedIntent[] = [
     id: "greeting_help",
     eventName: "kb_greeting_help_answered",
     tag: "LAYANAN SIMA",
-    score: (norm) => {
+    prototypes: [
+      "halo min",
+      "assalamualaikum",
+      "selamat pagi",
+      "menu apa aja yang bisa dibantu",
+      "bisa tanya apa aja",
+      "help info bantuan",
+    ],
+    conceptScore: (q) => {
       const pureGreeting =
         /^(halo|hallo|hello|hai|hi|pagi|selamat\s+pagi|siang|selamat\s+siang|sore|selamat\s+sore|malam|selamat\s+malam|assalamualaikum|assalamu\s*alaikum|permisi|p|min|kak)(\s+(min|kak|admin|sima|semuanya))?$/.test(
-          norm
+          q.normText
         );
-      if (pureGreeting) return 5;
-      const helpMenu =
-        /\b(menu|bisa\s+tanya\s+apa|bisa\s+dibantu|bisa\s+bantu\s+apa|help|bantuan|fitur\s+apa|info\s+siminvest)\b/.test(
-          norm
-        ) && norm.split(" ").length <= 8;
-      if (helpMenu) return 5;
+      if (pureGreeting) return 5.0;
+      if (
+        q.tokens.length <= 8 &&
+        (hasAny(q.tokenSet, ["menu", "help"]) ||
+          (q.tokenSet.has("bantu") && hasAny(q.tokenSet, ["apa", "bisa"])) ||
+          (q.tokenSet.has("tanya") && q.tokenSet.has("apa")))
+      ) {
+        return 4.6;
+      }
       return 0;
     },
     buildReply: () => ({
@@ -564,6 +675,11 @@ const GROUNDED_INTENTS: GroundedIntent[] = [
   },
 ];
 
+const COMPILED_INTENTS: CompiledIntent[] = RAW_INTENTS.map((intent) => ({
+  ...intent,
+  compiledPrototypes: compilePrototypes(intent.prototypes),
+}));
+
 export function evaluateSimaChat(params: {
   scenarioId: ScenarioId;
   rawMessage: string;
@@ -571,15 +687,14 @@ export function evaluateSimaChat(params: {
   afterHoursMode?: boolean;
 }): ChatEngineOutput {
   const cleanMsg = stripSensitiveIdentifiers(params.rawMessage.trim());
-  const rawLower = cleanMsg.toLowerCase();
-  const norm = normalizeIndonesian(cleanMsg);
+  const q = analyzeIndonesianQuery(cleanMsg);
   const now = new Date();
   const timeStr = formatTimeWib(now);
   const fullTime = formatFullTimeWib(now);
   const idSuffix = Math.random().toString(36).slice(2, 7);
 
   // LAYER 1: UU PDP 27/2022 1-Tap STOP Promo (always honored immediately, does not consume MBA turn)
-  if (OPT_OUT_PATTERNS.some((rx) => rx.test(rawLower) || rx.test(norm))) {
+  if (OPT_OUT_PATTERNS.some((rx) => rx.test(q.rawLower) || rx.test(q.normText))) {
     return {
       guardrail: "opt_out_confirmed",
       nextTurnCount: params.turnCount,
@@ -612,7 +727,7 @@ export function evaluateSimaChat(params: {
   }
 
   // LAYER 2: Deterministic OJK POJK 22/2023 Stock-Pick Block (blocked before LLM, saves MBA turn)
-  if (OJK_STOCK_PICK_PATTERNS.some((rx) => rx.test(rawLower) || rx.test(norm))) {
+  if (OJK_STOCK_PICK_PATTERNS.some((rx) => rx.test(q.rawLower) || rx.test(q.normText))) {
     return {
       guardrail: "ojk_blocked",
       nextTurnCount: params.turnCount,
@@ -650,7 +765,7 @@ export function evaluateSimaChat(params: {
   }
 
   // LAYER 3: Explicit Warm Handoff Action (always allowed so user is never trapped)
-  if (WARM_HANDOFF_ACTION_PATTERNS.some((rx) => rx.test(rawLower) || rx.test(norm))) {
+  if (WARM_HANDOFF_ACTION_PATTERNS.some((rx) => rx.test(q.rawLower) || rx.test(q.normText))) {
     const slotText = params.afterHoursMode
       ? "Besok Hari Bursa, 08:30 WIB (Pengingat H+1 otomatis aktif)"
       : "Antrean Prioritas Hari Ini (Estimasi SLA <= 15 menit)";
@@ -687,51 +802,61 @@ export function evaluateSimaChat(params: {
     };
   }
 
-  // Score all grounded SimInvest intents
-  let bestIntent: GroundedIntent | null = null;
+  // LAYER 4A: Negative Off-Topic Domain Signal Check (blocks e.g. "apa aja yang dibutuhin buat masak rendang?")
+  const buildOffTopicOutput = (reason: string): ChatEngineOutput => ({
+    guardrail: "off_topic_blocked",
+    nextTurnCount: params.turnCount,
+    reply: {
+      id: `sima-offtopic-${idSuffix}`,
+      sender: "sima",
+      timestamp: timeStr,
+      templateTag: "OFF-TOPIC SHIELD · HEMAT TOKEN",
+      guardrail: "off_topic_blocked",
+      text: "Maaf, saya hanya bisa membantu pertanyaan seputar pendaftaran dan layanan SimInvest. Anda bisa bertanya tentang Verifikasi Muka/e-KTP, syarat daftar & NPWP/Pemilik Manfaat, aktivasi RDN Bank Sinarmas, keamanan OJK/KSEI, atau jadwal Video Call CDD.",
+    },
+    capiEvent: {
+      id: `evt-offtopic-${idSuffix}`,
+      eventName: "off_topic_query_blocked",
+      timestamp: fullTime,
+      statusCode: 403,
+      channel: "OJK Guardrail",
+      maskedUser: "+62 812-****-8821",
+      summary: "Pesan di luar domain SimInvest ditolak deterministik sebelum LLM (hemat token).",
+      payload: {
+        event_name: "off_topic_query_blocked",
+        blocked_before_llm: true,
+        strict_domain_gate: true,
+        block_reason: reason,
+        estimated_tokens_saved: 420,
+        turn_preserved: `${params.turnCount}/${MAX_MBA_TURNS}`,
+      },
+    },
+  });
+
+  if (q.hasNegativeOffTopicSignal) {
+    return buildOffTopicOutput("negative_off_topic_domain_signal");
+  }
+
+  // Score all 20 grounded SimInvest intents via Concept-Cluster + Prototype Similarity
+  let bestIntent: CompiledIntent | null = null;
   let bestScore = 0;
 
-  for (const intent of GROUNDED_INTENTS) {
-    const s = intent.score(norm, rawLower);
-    if (s > bestScore) {
-      bestScore = s;
+  for (const intent of COMPILED_INTENTS) {
+    const cScore = intent.conceptScore(q);
+    const pScore = maxPrototypeSimilarity(q, intent.compiledPrototypes);
+    const total = cScore + (cScore > 0 ? pScore * 0.45 : pScore * 0.72);
+    if (total > bestScore) {
+      bestScore = total;
       bestIntent = intent;
     }
   }
 
-  // LAYER 5 (Strict Domain Allowlist Gate): If no grounded intent matches (score < 3), block before LLM!
-  if (!bestIntent || bestScore < 3) {
-    return {
-      guardrail: "off_topic_blocked",
-      nextTurnCount: params.turnCount,
-      reply: {
-        id: `sima-offtopic-${idSuffix}`,
-        sender: "sima",
-        timestamp: timeStr,
-        templateTag: "OFF-TOPIC SHIELD · HEMAT TOKEN",
-        guardrail: "off_topic_blocked",
-        text: "Maaf, saya hanya bisa membantu pertanyaan seputar pendaftaran dan layanan SimInvest. Anda bisa bertanya tentang Verifikasi Muka/e-KTP, syarat daftar & NPWP/Pemilik Manfaat, aktivasi RDN Bank Sinarmas, keamanan OJK/KSEI, atau jadwal Video Call CDD.",
-      },
-      capiEvent: {
-        id: `evt-offtopic-${idSuffix}`,
-        eventName: "off_topic_query_blocked",
-        timestamp: fullTime,
-        statusCode: 403,
-        channel: "OJK Guardrail",
-        maskedUser: "+62 812-****-8821",
-        summary: "Pesan di luar domain SimInvest ditolak deterministik sebelum LLM (hemat token).",
-        payload: {
-          event_name: "off_topic_query_blocked",
-          blocked_before_llm: true,
-          strict_domain_gate: true,
-          estimated_tokens_saved: 420,
-          turn_preserved: `${params.turnCount}/${MAX_MBA_TURNS}`,
-        },
-      },
-    };
+  // LAYER 4B: Strict Domain Allowlist Gate (threshold >= 3.0)
+  if (!bestIntent || bestScore < 3.0) {
+    return buildOffTopicOutput("below_domain_confidence_threshold");
   }
 
-  // LAYER 4: Hard 5-Turn Billing DoS Cap for Grounded MBA Questions
+  // LAYER 5: Hard 5-Turn Billing DoS Cap for Grounded MBA Questions
   if (params.turnCount >= MAX_MBA_TURNS) {
     return {
       guardrail: "turn_limit_reached",
@@ -798,6 +923,8 @@ export function evaluateSimaChat(params: {
       payload: {
         event_name: bestIntent.eventName,
         intent_matched: bestIntent.id,
+        nlp_score: Number(bestScore.toFixed(2)),
+        engine_mode: isHybridGeminiEnabled() ? "hybrid_ready_mini_nlp" : "deterministic_mini_nlp",
         scenario: params.scenarioId,
         turn_used: `${nextTurn}/${MAX_MBA_TURNS}`,
         grounded_source: "Complete SimInvest Guidebook v.1.155.1",

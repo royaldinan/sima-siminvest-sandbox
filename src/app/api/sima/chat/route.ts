@@ -17,7 +17,7 @@ const chatRequestSchema = z.object({
 
 export async function POST(request: Request) {
   const ip = getClientIp(request.headers);
-  const rate = checkRateLimit(`chat:${ip}`, 60, 60_000);
+  const rate = checkRateLimit(`chat:${ip}`, 100, 60_000);
   if (!rate.allowed) {
     return NextResponse.json(
       {
