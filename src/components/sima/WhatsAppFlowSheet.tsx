@@ -143,9 +143,9 @@ export function WhatsAppFlowSheet({
                 ? { duration: 0.1 }
                 : { type: "spring", stiffness: 420, damping: 34, mass: 0.8 }
             }
-            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-[#E2E8F0] bg-[#FFFFFF] p-5 shadow-[0_24px_56px_-12px_rgba(15,23,42,0.22),0_0_0_1px_rgba(15,23,42,0.04)] sm:rounded-2xl sm:p-6"
+            className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-[#E2E8F0] bg-[#FFFFFF] p-5 shadow-[0_24px_56px_-12px_rgba(15,23,42,0.22),0_0_0_1px_rgba(15,23,42,0.04)] sm:rounded-2xl sm:p-5"
           >
-            <div className="flex items-start justify-between gap-3 border-b border-[#E2E8F0] pb-4">
+            <div className="flex items-start justify-between gap-3 border-b border-[#E2E8F0] pb-3">
               <div>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-[#CBD5E1] bg-[#FFFFFF] px-2.5 py-0.5 text-[11px] font-bold text-[#0F172A]">
                   <ShieldCheck className="h-3.5 w-3.5 text-[#047857]" />
@@ -153,7 +153,7 @@ export function WhatsAppFlowSheet({
                 </span>
                 <h2
                   id="wa-flow-title"
-                  className="mt-2 text-lg font-extrabold tracking-tight text-[#0F172A]"
+                  className="mt-1.5 text-base font-extrabold tracking-tight text-[#0F172A] sm:text-lg"
                 >
                   Panduan Step 7: NPWP, Profil Risiko &amp; Pemilik Manfaat
                 </h2>
@@ -165,13 +165,13 @@ export function WhatsAppFlowSheet({
                 type="button"
                 onClick={onClose}
                 aria-label="Tutup WhatsApp Flow"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#64748B] hover:bg-[#ECEFF3] hover:text-[#0F172A]"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#64748B] hover:bg-[#ECEFF3] hover:text-[#0F172A]"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <div className="mt-5 space-y-5">
+            <div className="mt-4 space-y-3.5">
               {/* Tap 1: NPWP Opsional (Semantic Amber/Neutral vs Emerald Ready) */}
               <fieldset>
                 <legend className="text-xs font-extrabold uppercase tracking-[0.12em] text-[#0F172A]">
@@ -334,7 +334,7 @@ export function WhatsAppFlowSheet({
               </fieldset>
             </div>
 
-            <div className="mt-6 flex items-center justify-end gap-2 border-t border-[#E2E8F0] pt-4">
+            <div className="mt-4 flex items-center justify-end gap-2 border-t border-[#E2E8F0] pt-3.5">
               <button
                 type="button"
                 onClick={onClose}
