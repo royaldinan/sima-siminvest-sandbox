@@ -48,16 +48,28 @@ const RISK_OPTIONS = [
     value: "konservatif" as const,
     label: "Risiko Rendah, Return Rendah",
     hint: "Konservatif · Fokus stabilitas nilai",
+    selectedCard:
+      "border-[#1D4ED8] bg-[#EFF6FF]/75 ring-1 ring-[#1D4ED8]/20 shadow-[0_2px_10px_-2px_rgba(29,78,216,0.14)]",
+    selectedRadio: "border-[#1D4ED8] bg-[#1D4ED8]",
+    dotColor: "bg-[#1D4ED8]",
   },
   {
     value: "moderat" as const,
     label: "Risiko Menengah, Return Menengah",
     hint: "Moderat · Seimbang pertumbuhan & fluktuasi",
+    selectedCard:
+      "border-[#0F766E] bg-[#F0FDFA]/85 ring-1 ring-[#0F766E]/20 shadow-[0_2px_10px_-2px_rgba(15,118,110,0.14)]",
+    selectedRadio: "border-[#0F766E] bg-[#0F766E]",
+    dotColor: "bg-[#0F766E]",
   },
   {
     value: "agresif" as const,
     label: "Risiko Tinggi, Return Tinggi",
     hint: "Agresif · Siap fluktuasi pasar saham",
+    selectedCard:
+      "border-[#C8102E] bg-[#FEF2F2]/75 ring-1 ring-[#C8102E]/20 shadow-[0_2px_10px_-2px_rgba(200,16,46,0.14)]",
+    selectedRadio: "border-[#C8102E] bg-[#C8102E]",
+    dotColor: "bg-[#C8102E]",
   },
 ];
 
@@ -186,7 +198,7 @@ export function WhatsAppFlowSheet({
 
             {/* Scrollable Body */}
             <div className="sima-scroll flex-1 space-y-4 overflow-y-auto px-5 py-4 sm:px-6">
-              {/* Tap 1: NPWP Opsional (Semantic Amber/Neutral vs Emerald Ready) */}
+              {/* Tap 1: NPWP Opsional (Warm Amber Optional vs Emerald Ready) */}
               <fieldset>
                 <legend className="text-xs font-extrabold uppercase tracking-[0.12em] text-[#0F172A]">
                   Tap 1 · Status NPWP (Opsional)
@@ -200,7 +212,10 @@ export function WhatsAppFlowSheet({
                       badgeText: "Opsional · Dilewati",
                       dotColor: "bg-[#D97706]",
                       badgeStyle:
-                        "border-[#E2E8F0] bg-[#FFFFFF] text-[#92400E]",
+                        "border-[#FDE68A] bg-[#FEF3C7] text-[#92400E]",
+                      selectedCard:
+                        "border-[#D97706] bg-[#FFFBEB] ring-1 ring-[#D97706]/20 shadow-[0_2px_10px_-2px_rgba(217,119,6,0.16)]",
+                      selectedRadio: "border-[#D97706] bg-[#D97706]",
                     },
                     {
                       value: "sudah_punya_unggah" as const,
@@ -209,7 +224,10 @@ export function WhatsAppFlowSheet({
                       badgeText: "Siap Unggah",
                       dotColor: "bg-[#047857]",
                       badgeStyle:
-                        "border-[#E2E8F0] bg-[#FFFFFF] text-[#047857]",
+                        "border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]",
+                      selectedCard:
+                        "border-[#047857] bg-[#ECFDF5]/70 ring-1 ring-[#047857]/20 shadow-[0_2px_10px_-2px_rgba(4,120,87,0.16)]",
+                      selectedRadio: "border-[#047857] bg-[#047857]",
                     },
                   ].map((opt) => {
                     const selected = npwpChoice === opt.value;
@@ -221,7 +239,7 @@ export function WhatsAppFlowSheet({
                         onClick={() => setNpwpChoice(opt.value)}
                         className={`flex min-h-[68px] items-start justify-between gap-2 rounded-xl border p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-[#0F172A] ${
                           selected
-                            ? "border-[#0F172A] bg-[#F8FAFC] ring-1 ring-[#0F172A] shadow-[0_2px_8px_-2px_rgba(15,23,42,0.12)]"
+                            ? opt.selectedCard
                             : "border-[#E2E8F0] bg-[#FFFFFF] hover:border-[#94A3B8]"
                         }`}
                       >
@@ -241,7 +259,7 @@ export function WhatsAppFlowSheet({
                           aria-hidden="true"
                           className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors ${
                             selected
-                              ? "border-[#0F172A] bg-[#0F172A]"
+                              ? opt.selectedRadio
                               : "border-[#CBD5E1] bg-[#FFFFFF]"
                           }`}
                         >
@@ -255,7 +273,7 @@ export function WhatsAppFlowSheet({
                 </div>
               </fieldset>
 
-              {/* Tap 2: Profil Risiko Netral (Deep Ink Radio Selection) */}
+              {/* Tap 2: Profil Risiko Netral (Semantic Risk Tier Accents) */}
               <fieldset>
                 <legend className="text-xs font-extrabold uppercase tracking-[0.12em] text-[#0F172A]">
                   Tap 2 · Profil Risiko Pribadi (Netral, POJK 22/2023)
@@ -271,19 +289,22 @@ export function WhatsAppFlowSheet({
                         onClick={() => setRiskProfile(opt.value)}
                         className={`flex min-h-[52px] w-full items-center justify-between gap-2 rounded-xl border p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-[#0F172A] ${
                           selected
-                            ? "border-[#0F172A] bg-[#F8FAFC] ring-1 ring-[#0F172A] shadow-[0_2px_8px_-2px_rgba(15,23,42,0.12)]"
+                            ? opt.selectedCard
                             : "border-[#E2E8F0] bg-[#FFFFFF] hover:border-[#94A3B8]"
                         }`}
                       >
-                        <div>
-                          <p className="text-xs font-bold text-[#0F172A]">{opt.label}</p>
-                          <p className="text-[11px] text-[#475569]">{opt.hint}</p>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${opt.dotColor}`} />
+                            <p className="text-xs font-bold text-[#0F172A]">{opt.label}</p>
+                          </div>
+                          <p className="mt-0.5 text-[11px] text-[#475569]">{opt.hint}</p>
                         </div>
                         <span
                           aria-hidden="true"
                           className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors ${
                             selected
-                              ? "border-[#0F172A] bg-[#0F172A]"
+                              ? opt.selectedRadio
                               : "border-[#CBD5E1] bg-[#FFFFFF]"
                           }`}
                         >
@@ -305,6 +326,12 @@ export function WhatsAppFlowSheet({
                 <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {OCCUPATION_OPTIONS.map((opt) => {
                     const selected = occupation === opt.value;
+                    const selectedCardStyle = opt.requiresBo
+                      ? "border-[#D97706] bg-[#FFFBEB] ring-1 ring-[#D97706]/20 shadow-[0_2px_10px_-2px_rgba(217,119,6,0.16)]"
+                      : "border-[#047857] bg-[#ECFDF5]/70 ring-1 ring-[#047857]/20 shadow-[0_2px_10px_-2px_rgba(4,120,87,0.16)]";
+                    const selectedRadioStyle = opt.requiresBo
+                      ? "border-[#D97706] bg-[#D97706]"
+                      : "border-[#047857] bg-[#047857]";
                     return (
                       <button
                         key={opt.value}
@@ -313,7 +340,7 @@ export function WhatsAppFlowSheet({
                         onClick={() => setOccupation(opt.value)}
                         className={`flex min-h-[64px] items-start justify-between gap-2 rounded-xl border p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-[#0F172A] ${
                           selected
-                            ? "border-[#0F172A] bg-[#F8FAFC] ring-1 ring-[#0F172A] shadow-[0_2px_8px_-2px_rgba(15,23,42,0.12)]"
+                            ? selectedCardStyle
                             : "border-[#E2E8F0] bg-[#FFFFFF] hover:border-[#94A3B8]"
                         }`}
                       >
@@ -321,7 +348,7 @@ export function WhatsAppFlowSheet({
                           <div className="flex items-center gap-1.5">
                             <span
                               className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                                opt.requiresBo ? "bg-[#D97706]" : "bg-[#64748B]"
+                                opt.requiresBo ? "bg-[#D97706]" : "bg-[#047857]"
                               }`}
                             />
                             <p className="text-xs font-bold text-[#0F172A]">
@@ -336,7 +363,7 @@ export function WhatsAppFlowSheet({
                           aria-hidden="true"
                           className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors ${
                             selected
-                              ? "border-[#0F172A] bg-[#0F172A]"
+                              ? selectedRadioStyle
                               : "border-[#CBD5E1] bg-[#FFFFFF]"
                           }`}
                         >
