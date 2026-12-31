@@ -129,7 +129,7 @@ export function WhatsAppFlowSheet({
               onClose();
             }
           }}
-          className="fixed inset-0 z-[60] flex items-end justify-center bg-stone-900/15 p-0 backdrop-blur-[4px] sm:items-center sm:p-4"
+          className="fixed inset-0 z-[60] flex items-end justify-center bg-[#F5F6F8]/80 p-0 sm:items-center sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="wa-flow-title"
@@ -143,7 +143,7 @@ export function WhatsAppFlowSheet({
                 ? { duration: 0.1 }
                 : { type: "spring", stiffness: 420, damping: 34, mass: 0.8 }
             }
-            className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-[#E2E8F0] bg-[#FFFFFF] p-5 shadow-[0_24px_56px_-12px_rgba(15,23,42,0.22),0_0_0_1px_rgba(15,23,42,0.04)] sm:rounded-2xl sm:p-5"
+            className="sima-scroll max-h-[94vh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-[#CBD5E1] bg-[#FFFFFF] p-5 shadow-[0_24px_60px_-12px_rgba(15,23,42,0.16),0_4px_16px_-4px_rgba(15,23,42,0.06)] sm:rounded-2xl sm:p-5"
           >
             <div className="flex items-start justify-between gap-3 border-b border-[#E2E8F0] pb-3">
               <div>
@@ -184,16 +184,18 @@ export function WhatsAppFlowSheet({
                       label: "Belum Punya NPWP",
                       hint: "Boleh dilewati langsung",
                       badgeText: "Opsional · Dilewati",
+                      dotColor: "bg-[#D97706]",
                       badgeStyle:
-                        "border-[#FDE68A] bg-[#FEF3C7] text-[#92400E]",
+                        "border-[#E2E8F0] bg-[#FFFFFF] text-[#92400E]",
                     },
                     {
                       value: "sudah_punya_unggah" as const,
                       label: "Sudah Punya NPWP",
                       hint: "Siap unggah di aplikasi",
                       badgeText: "Siap Unggah",
+                      dotColor: "bg-[#047857]",
                       badgeStyle:
-                        "border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]",
+                        "border-[#E2E8F0] bg-[#FFFFFF] text-[#047857]",
                     },
                   ].map((opt) => {
                     const selected = npwpChoice === opt.value;
@@ -211,8 +213,9 @@ export function WhatsAppFlowSheet({
                       >
                         <div className="min-w-0">
                           <span
-                            className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold ${opt.badgeStyle}`}
+                            className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-bold ${opt.badgeStyle}`}
                           >
+                            <span className={`h-1.5 w-1.5 rounded-full ${opt.dotColor}`} />
                             {opt.badgeText}
                           </span>
                           <p className="mt-1.5 text-xs font-bold text-[#0F172A]">
