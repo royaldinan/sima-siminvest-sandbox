@@ -123,29 +123,42 @@ export function WhatsAppFlowSheet({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: reduced ? 0.08 : 0.18 }}
+          transition={{ duration: reduced ? 0.08 : 0.16 }}
           onClick={(e) => {
             if (e.target === e.currentTarget && !submitting) {
               onClose();
             }
           }}
-          className="fixed inset-0 z-[60] flex items-end justify-center bg-[#F5F6F8]/80 p-0 sm:items-center sm:p-4"
+          className="fixed inset-0 z-[60] flex items-end justify-center bg-[#0F172A]/[0.06] p-0 sm:items-stretch sm:justify-end sm:p-3"
           role="dialog"
           aria-modal="true"
           aria-labelledby="wa-flow-title"
         >
           <motion.div
-            initial={reduced ? { opacity: 0 } : { opacity: 0, y: 28, scale: 0.98 }}
-            animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
-            exit={reduced ? { opacity: 0 } : { opacity: 0, y: 20, scale: 0.98 }}
+            initial={
+              reduced
+                ? { opacity: 0 }
+                : { opacity: 0, x: 36, y: 0 }
+            }
+            animate={
+              reduced
+                ? { opacity: 1 }
+                : { opacity: 1, x: 0, y: 0 }
+            }
+            exit={
+              reduced
+                ? { opacity: 0 }
+                : { opacity: 0, x: 28, y: 0 }
+            }
             transition={
               reduced
                 ? { duration: 0.1 }
-                : { type: "spring", stiffness: 420, damping: 34, mass: 0.8 }
+                : { type: "spring", stiffness: 420, damping: 36, mass: 0.85 }
             }
-            className="sima-scroll max-h-[94vh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-[#CBD5E1] bg-[#FFFFFF] p-5 shadow-[0_24px_60px_-12px_rgba(15,23,42,0.16),0_4px_16px_-4px_rgba(15,23,42,0.06)] sm:rounded-2xl sm:p-5"
+            className="flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl border border-[#CBD5E1] bg-[#FFFFFF] ring-1 ring-[#0F172A]/[0.05] shadow-[-16px_0_48px_-12px_rgba(15,23,42,0.18),0_12px_32px_-8px_rgba(15,23,42,0.10)] sm:max-h-full sm:max-w-[470px] sm:rounded-2xl"
           >
-            <div className="flex items-start justify-between gap-3 border-b border-[#E2E8F0] pb-3">
+            {/* Sticky Header */}
+            <div className="shrink-0 flex items-start justify-between gap-3 border-b border-[#E2E8F0] bg-[#FFFFFF] px-5 pb-3.5 pt-4 sm:px-6 sm:pt-5">
               <div>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-[#CBD5E1] bg-[#FFFFFF] px-2.5 py-0.5 text-[11px] font-bold text-[#0F172A]">
                   <ShieldCheck className="h-3.5 w-3.5 text-[#047857]" />
@@ -171,7 +184,8 @@ export function WhatsAppFlowSheet({
               </button>
             </div>
 
-            <div className="mt-4 space-y-3.5">
+            {/* Scrollable Body */}
+            <div className="sima-scroll flex-1 space-y-4 overflow-y-auto px-5 py-4 sm:px-6">
               {/* Tap 1: NPWP Opsional (Semantic Amber/Neutral vs Emerald Ready) */}
               <fieldset>
                 <legend className="text-xs font-extrabold uppercase tracking-[0.12em] text-[#0F172A]">
@@ -337,7 +351,8 @@ export function WhatsAppFlowSheet({
               </fieldset>
             </div>
 
-            <div className="mt-4 flex items-center justify-end gap-2 border-t border-[#E2E8F0] pt-3.5">
+            {/* Sticky Footer */}
+            <div className="shrink-0 flex items-center justify-end gap-2 border-t border-[#E2E8F0] bg-[#FFFFFF] px-5 py-3.5 sm:px-6">
               <button
                 type="button"
                 onClick={onClose}
