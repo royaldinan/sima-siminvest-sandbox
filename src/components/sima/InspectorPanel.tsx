@@ -218,7 +218,7 @@ export function InspectorPanel({
                     >
                       <span
                         className={`h-1.5 w-1.5 rounded-full ${
-                          ticket.marketingOptIn ? "bg-[#0F172A]" : "bg-[#C8102E]"
+                          ticket.marketingOptIn ? "bg-[#047857]" : "bg-[#C8102E]"
                         }`}
                       />
                       {ticket.marketingOptIn

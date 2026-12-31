@@ -136,14 +136,20 @@ export function SimaWorkspace() {
     );
   };
 
-  const handleSendMessage = async (text: string) => {
+  const handleSendMessage = async (
+    text: string,
+    overrideTurnCount?: number
+  ) => {
     const userBubble: ChatBubble = {
       id: `user-${Date.now()}`,
       sender: "user",
       text,
       timestamp: nowTimeShort(),
     };
-    const currentTurn = turnCountByScenario[activeScenario];
+    const currentTurn =
+      typeof overrideTurnCount === "number"
+        ? overrideTurnCount
+        : turnCountByScenario[activeScenario];
 
     setChatsByScenario((prev) => ({
       ...prev,
@@ -424,6 +430,12 @@ export function SimaWorkspace() {
                 onIssueDeepLink={handleIssueDeepLink}
                 onRequestWarmHandoff={() =>
                   handleSendMessage("Ajukan Warm Handoff Video Call CDD ke Verifikator Dina")
+                }
+                onTestTurnLimit={() =>
+                  handleSendMessage(
+                    "Jelaskan syarat pembukaan akun SimInvest",
+                    5
+                  )
                 }
               />
             </div>

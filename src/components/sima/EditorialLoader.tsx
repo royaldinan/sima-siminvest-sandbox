@@ -13,6 +13,12 @@ export function EditorialLoader() {
 
   useEffect(() => {
     try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("skipIntro") === "1" || params.get("demo") === "1") {
+        sessionStorage.setItem(SESSION_KEY, "1");
+        setVisible(false);
+        return;
+      }
       if (sessionStorage.getItem(SESSION_KEY) === "1") {
         return;
       }
@@ -27,9 +33,10 @@ export function EditorialLoader() {
     }
 
     setVisible(true);
-    const totalMs = 1150;
+    const totalMs = 950;
     const start = performance.now();
     let rafId = 0;
+    let dismissTimer: ReturnType<typeof setTimeout> | null = null;
 
     const tick = (now: number) => {
       const ratio = Math.min(1, (now - start) / totalMs);
@@ -38,12 +45,15 @@ export function EditorialLoader() {
       if (ratio < 1) {
         rafId = requestAnimationFrame(tick);
       } else {
-        setTimeout(() => setVisible(false), 180);
+        dismissTimer = setTimeout(() => setVisible(false), 120);
       }
     };
 
     rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
+    return () => {
+      cancelAnimationFrame(rafId);
+      if (dismissTimer) clearTimeout(dismissTimer);
+    };
   }, [reduced]);
 
   const dismissNow = () => {
@@ -55,11 +65,12 @@ export function EditorialLoader() {
     <AnimatePresence>
       {visible && (
         <motion.div
+          data-testid="editorial-loader"
           role="status"
           aria-label="Memuat SIMA Interactive Simulation Sandbox"
           initial={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -14 }}
-          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          exit={{ opacity: 0, y: -12, pointerEvents: "none" }}
+          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
           className="fixed inset-0 z-[70] flex flex-col justify-between bg-[#F5F6F8] px-6 py-8 sm:px-12 sm:py-10"
         >
           <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-4">

@@ -32,6 +32,7 @@ interface WhatsAppSimulatorProps {
   onOpenFlowSheet: () => void;
   onIssueDeepLink: () => void;
   onRequestWarmHandoff: () => void;
+  onTestTurnLimit: () => void;
 }
 
 export function WhatsAppSimulator({
@@ -47,6 +48,7 @@ export function WhatsAppSimulator({
   onOpenFlowSheet,
   onIssueDeepLink,
   onRequestWarmHandoff,
+  onTestTurnLimit,
 }: WhatsAppSimulatorProps) {
   const reduced = useReducedMotion();
   const [draft, setDraft] = useState("");
@@ -87,8 +89,27 @@ export function WhatsAppSimulator({
               {scenario.persona}
             </p>
           </div>
-          <span className="shrink-0 pt-0.5 font-mono text-[11px] font-medium text-[#64748B] tabular-nums">
-            Turn {turnCount}/{MAX_MBA_TURNS}
+          <span
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums ${
+              turnCapped
+                ? "border-[#FECACA] bg-[#FEF2F2] text-[#C8102E]"
+                : turnCount >= MAX_MBA_TURNS - 1
+                  ? "border-[#FDE68A] bg-[#FEF3C7] text-[#92400E]"
+                  : "border-[#E2E8F0] bg-[#F8FAFC] text-[#475569]"
+            }`}
+          >
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                turnCapped
+                  ? "bg-[#C8102E]"
+                  : turnCount >= MAX_MBA_TURNS - 1
+                    ? "bg-[#D97706]"
+                    : "bg-[#64748B]"
+              }`}
+            />
+            {turnCapped
+              ? `MBA Turn ${turnCount}/${MAX_MBA_TURNS} · Terkunci`
+              : `MBA Turn ${turnCount}/${MAX_MBA_TURNS}`}
           </span>
         </div>
       </div>
@@ -424,6 +445,15 @@ export function WhatsAppSimulator({
               >
                 <ShieldOff className="h-3.5 w-3.5 text-[#B45309]" />
                 STOP Promo (UU PDP)
+              </button>
+              <button
+                type="button"
+                disabled={isSending}
+                onClick={onTestTurnLimit}
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-[#FFFFFF] px-3 text-[11px] font-bold text-[#0F172A] transition-colors hover:border-[#C8102E] hover:text-[#C8102E]"
+              >
+                <Lock className="h-3.5 w-3.5 text-[#C8102E]" />
+                Uji Batas 5/5 Turn (DoS)
               </button>
               <button
                 type="button"

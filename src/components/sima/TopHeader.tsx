@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Info, RotateCcw, ShieldCheck, X } from "lucide-react";
 import { SCENARIOS, SCENARIO_ORDER } from "@/lib/sima/data";
@@ -19,6 +19,28 @@ export function TopHeader({
 }: TopHeaderProps) {
   const reduced = useReducedMotion();
   const [infoOpen, setInfoOpen] = useState(false);
+  const popoverWrapperRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!infoOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setInfoOpen(false);
+    };
+    const onPointerDown = (e: MouseEvent) => {
+      if (
+        popoverWrapperRef.current &&
+        !popoverWrapperRef.current.contains(e.target as Node)
+      ) {
+        setInfoOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("mousedown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("mousedown", onPointerDown);
+    };
+  }, [infoOpen]);
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#E2E8F0] bg-[#FFFFFF]">
@@ -56,7 +78,10 @@ export function TopHeader({
             </div>
           </div>
 
-          <div className="relative flex shrink-0 items-center gap-2">
+          <div
+            ref={popoverWrapperRef}
+            className="relative flex shrink-0 items-center gap-2"
+          >
             <button
               type="button"
               onClick={() => setInfoOpen((prev) => !prev)}
